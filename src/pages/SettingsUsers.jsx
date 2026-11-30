@@ -1,0 +1,267 @@
+import {useEffect, useState} from 'react'
+import {KeyRound, Loader2, Pencil, Plus, RefreshCw, ShieldOff, ShieldCheck, Trash2} from 'lucide-react'
+import {resourceData} from '../api'
+import {useAuth} from '../auth'
+import {fmtDate} from '../lib'
+import {Badge, Btn, Card, Confirm, Lbl, Modal, Sel, Table, inp} from '../ui'
+
+function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword}) {
+  const [name, setName] = useState(existing?.name || '')
+  const [email, setEmail] = useState(existing?.email || '')
+  const [phone, setPhone] = useState(existing?.phone || '')
+  const [roleId, setRoleId] = useState(existing?.role?.id || roles[0]?.id || '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const save = async () => {
+    setError('')
+    setSaving(true)
+
+    try {
+      if (existing) {
+        await api.patch(`/users/${existing.id}`, {name, email, phone})
+        if (Number(roleId) !== Number(existing.role?.id)) {
+          await api.patch(`/users/${existing.id}/role`, {role_id: Number(roleId)})
+        }
+        onSaved()
+        onClose()
+      } else {
+        const payload = await api.post('/users', {
+          name,
+          email,
+          phone,
+          role_id: Number(roleId),
+        })
+        onSaved()
+        onTemporaryPassword({
+          email,
+          temporary_password: payload.temporary_password,
+          mode: 'created',
+        })
+        onClose()
+      }
+    } catch (err) {
+      setError(err?.message || 'Unable to save this user.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={existing ? 'Edit user' : 'Add user'}
+      onClose={onClose}
+      wide={false}
+      footer={
+        <>
+          <Btn v="outline" onClick={onClose}>Cancel</Btn>
+          <Btn onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save user'}</Btn>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {!existing && (
+          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
+            A temporary password will be generated and shown once after creation.
+          </div>
+        )}
+        <Lbl l="Full name">
+          <input className={inp} value={name} onChange={(event) => setName(event.target.value)} />
+        </Lbl>
+        <Lbl l="Email">
+          <input className={inp} type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </Lbl>
+        <Lbl l="Phone">
+          <input className={inp} value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </Lbl>
+        <Lbl l="Role">
+          <Sel
+            value={roleId}
+            onChange={setRoleId}
+            options={roles.map((role) => [role.id, role.name])}
+          />
+        </Lbl>
+        {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      </div>
+    </Modal>
+  )
+}
+
+function TemporaryPassword({value, onClose}) {
+  if (!value) return null
+
+  return (
+    <Modal
+      title="Temporary password"
+      onClose={onClose}
+      footer={<Btn onClick={onClose}>Done</Btn>}
+    >
+      <p className="text-sm text-slate-600">
+        Password for <b>{value.email}</b>. This is shown once; share it securely.
+      </p>
+      <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900">
+        {value.temporary_password}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">
+        The user will be required to change this password at first sign-in.
+      </p>
+    </Modal>
+  )
+}
+
+export default function SettingsUsers() {
+  const {api, user: currentUser, can} = useAuth()
+  const [users, setUsers] = useState([])
+  const [roles, setRoles] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [form, setForm] = useState(null)
+  const [temporary, setTemporary] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(null)
+
+  const load = async () => {
+    setLoading(true)
+    setError('')
+
+    try {
+      const [userPayload, rolePayload] = await Promise.all([
+        api.get('/users'),
+        api.get('/roles'),
+      ])
+      setUsers(userPayload?.data || userPayload || [])
+      setRoles(rolePayload?.data || rolePayload || [])
+    } catch (err) {
+      setError(err?.message || 'Unable to load users.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const run = async (action, successMessage) => {
+    setError('')
+    try {
+      await action()
+      await load()
+      return successMessage
+    } catch (err) {
+      setError(err?.message || 'Unable to update this user.')
+      return ''
+    }
+  }
+
+  const resetPassword = async (user) => {
+    setError('')
+    try {
+      const payload = await api.post(`/users/${user.id}/reset-password`, {})
+      setTemporary({
+        email: user.email,
+        temporary_password: payload.temporary_password,
+        mode: 'reset',
+      })
+    } catch (err) {
+      setError(err?.message || 'Unable to reset this password.')
+    }
+  }
+
+  const remove = async (user) => {
+    setConfirmDelete(null)
+    await run(() => api.delete(`/users/${user.id}`))
+  }
+
+  return (
+    <Card
+      pad={false}
+      title="System users"
+      action={
+        <div className="flex items-center gap-2">
+          <Btn v="ghost" icon={RefreshCw} onClick={load} disabled={loading}>Refresh</Btn>
+          {can('users.create') && <Btn icon={Plus} onClick={() => setForm({})}>Add user</Btn>}
+        </div>
+      }
+    >
+      {error && <div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
+          <Loader2 size={16} className="animate-spin" /> Loading users…
+        </div>
+      ) : (
+        <Table
+          rows={users}
+          empty="No users found"
+          cols={[
+            {
+              h: 'User',
+              r: (user) => (
+                <div>
+                  <div className="font-medium text-slate-900">{user.name}</div>
+                  <div className="text-xs text-slate-500">{user.email}</div>
+                </div>
+              ),
+            },
+            {h: 'Role', r: (user) => <Badge t="blue">{user.role?.name || '—'}</Badge>},
+            {h: 'Status', r: (user) => <Badge>{user.status}</Badge>},
+            {h: 'Last login', r: (user) => fmtDate(user.last_login_at)},
+            {
+              h: '',
+              r: (user) => (
+                <div className="flex items-center justify-end gap-1">
+                  <Btn v="ghost" icon={Pencil} title="Edit user" onClick={() => setForm(user)} />
+                  <Btn v="ghost" icon={KeyRound} title="Reset password" onClick={() => resetPassword(user)} />
+                  {user.id !== currentUser?.id && (
+                    <>
+                      {user.status === 'Active' ? (
+                        <Btn
+                          v="ghost"
+                          icon={ShieldOff}
+                          title="Suspend user"
+                          onClick={() => run(() => api.post(`/users/${user.id}/suspend`, {}))}
+                        />
+                      ) : (
+                        <Btn
+                          v="ghost"
+                          icon={ShieldCheck}
+                          title="Reactivate user"
+                          onClick={() => run(() => api.post(`/users/${user.id}/reactivate`, {}))}
+                        />
+                      )}
+                      <Btn
+                        v="ghost"
+                        icon={Trash2}
+                        title="Delete user"
+                        className="text-red-600 hover:bg-red-50"
+                        onClick={() => setConfirmDelete(user)}
+                      />
+                    </>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
+
+      {form && (
+        <UserForm
+          existing={form.id ? form : null}
+          roles={roles}
+          api={api}
+          onClose={() => setForm(null)}
+          onSaved={load}
+          onTemporaryPassword={setTemporary}
+        />
+      )}
+      <TemporaryPassword value={temporary} onClose={() => setTemporary(null)} />
+      {confirmDelete && (
+        <Confirm
+          msg={`Delete ${confirmDelete.name}? Their account will be soft-deleted.`}
+          onClose={() => setConfirmDelete(null)}
+          onYes={() => remove(confirmDelete)}
+        />
+      )}
+    </Card>
+  )
+}
