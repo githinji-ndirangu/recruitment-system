@@ -4,4 +4,11 @@ import './index.css'
 import App from './App'
 import {AuthProvider} from './auth'
 import {DBProvider} from './store'
-createRoot(document.getElementById('root')).render(<AuthProvider><DBProvider><App/></DBProvider></AuthProvider>)
+
+createRoot(document.getElementById('root')).render(
+  <AuthProvider>
+    <DBProvider>
+      <App />
+    </DBProvider>
+  </AuthProvider>,
+)

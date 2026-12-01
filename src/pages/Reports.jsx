@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ResponsiveContainer,BarChart,Bar,XAxis,YAxis,Tooltip,CartesianGrid,Legend} from 'recharts'
 import {useDB} from '../store'
-import {Card,PageHeader,Sel,Table,cx} from '../ui'
+import {Card,PageHeader,Sel,Table,cx,ReadOnlyBanner} from '../ui'
 import {jobStats,readiness,paidBy,byId} from '../lib'
 import {STAGES} from '../data'
 const grp=(list,key,f)=>Object.values(list.reduce((a,x)=>{const k=key(x);a[k]=a[k]||{name:k};f(a[k],x);return a},{}))
@@ -18,9 +18,10 @@ const R={
 'Broker commissions':db=>({keys:['Earned','Paid','Outstanding'],data:db.brokers.map(b=>{const c=db.commissions.filter(x=>x.brokerId===b.id),e=c.reduce((a,x)=>a+x.amount,0),p=c.reduce((a,x)=>a+x.paid,0);return{name:b.name,Earned:e,Paid:p,Outstanding:e-p}})}),
 'Recruitment profitability':(db,jobs)=>({keys:['Revenue','Expenses','Commissions','Profit'],data:jobs.map(j=>{const r=db.payments.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.amount,0),e=db.expenses.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.amount,0),c=db.commissions.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.paid,0);return{name:j.title,Revenue:r,Expenses:e,Commissions:c,Profit:r-e-c}})})}
 const COL=['#0f766e','#0ea5e9','#f59e0b','#8b5cf6']
-export default function Reports(){const {db}=useDB(),[rep,setRep]=useState('Vacancies by country'),[co,setCo]=useState(''),[ca,setCa]=useState('')
+export default function Reports(){const {db,apiMode}=useDB(),[rep,setRep]=useState('Vacancies by country'),[co,setCo]=useState(''),[ca,setCa]=useState('')
 const jobs=db.jobs.filter(j=>(!co||j.country===co)&&(!ca||j.category===ca)),{keys,data,extra=[]}=R[rep](db,jobs)
 return <><PageHeader title="Reports & Analytics" sub="Operational and financial insight"><Sel className="!w-40" all="All countries" value={co} onChange={setCo} options={db.settings.countries}/><Sel className="!w-40" all="All categories" value={ca} onChange={setCa} options={db.settings.categories}/></PageHeader>
+{apiMode&&<ReadOnlyBanner module="Reports & Analytics"/>}
 <div className="grid gap-4 lg:grid-cols-[230px_1fr]"><Card pad={false} className="h-fit"><ul className="p-1.5">{Object.keys(R).map(k=><li key={k}><button onClick={()=>setRep(k)} className={cx('w-full rounded-lg px-3 py-2 text-left text-sm',rep===k?'bg-teal-50 font-medium text-teal-800':'text-slate-600 hover:bg-slate-50')}>{k}</button></li>)}</ul></Card>
 <div className="space-y-4 min-w-0"><Card title={rep}><div className="h-72"><ResponsiveContainer><BarChart data={data}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={data.length>6?-20:0} height={data.length>6?70:30} textAnchor={data.length>6?'end':'middle'}/><YAxis fontSize={12} tickLine={false} axisLine={false}/><Tooltip/><Legend/>{keys.map((k,i)=><Bar key={k} dataKey={k} fill={COL[i%4]} radius={[3,3,0,0]}/>)}</BarChart></ResponsiveContainer></div></Card>
 <Card pad={false}><Table rows={data.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>typeof d[k]==='number'?d[k].toLocaleString():d[k]})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></div></div></>}

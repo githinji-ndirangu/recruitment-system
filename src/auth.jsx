@@ -1,13 +1,10 @@
-import {createContext, useCallback, useContext, useEffect, useMemo, useState} from 'react'
-import {createApiClient, resourceData} from './api'
+import {useCallback, useContext, useEffect, useMemo, useState} from 'react'
+import {ApiError, createApiClient, resourceData} from './api'
+import {AuthContext} from './authContext'
 import {USE_API} from './config'
 
-const AuthContext = createContext(null)
-
 export function useAuth() {
-  const value = useContext(AuthContext)
-  if (!value) throw new Error('useAuth must be used inside AuthProvider')
-  return value
+  return useContext(AuthContext)
 }
 
 export function AuthProvider({children}) {
@@ -33,19 +30,28 @@ export function AuthProvider({children}) {
 
     let active = true
 
-    api.me()
-      .then((payload) => {
-        if (active) setUser(payload)
-      })
-      .catch((error) => {
-        if (!active) return
-        if (error?.status !== 401) {
-          setSessionMessage(error?.message || 'Unable to restore your session.')
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    // Any /api/me outcome must end the loading state, including unexpected
+    // errors, so the login screen is never replaced by a blank page.
+    const finish = () => {
+      if (active) setLoading(false)
+    }
+
+    try {
+      api.me()
+        .then((payload) => {
+          if (active) setUser(payload)
+        })
+        .catch((error) => {
+          if (!active) return
+          if (error?.status !== 401) {
+            setSessionMessage(error?.message || 'Unable to restore your session.')
+          }
+        })
+        .finally(finish)
+    } catch (error) {
+      setSessionMessage(error?.message || 'Unable to restore your session.')
+      finish()
+    }
 
     return () => {
       active = false
@@ -110,4 +116,19 @@ export function AuthProvider({children}) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-export {resourceData}
+/**
+ * Rendered inside AuthProvider by DBProvider: in API mode children mount only
+ * once the authenticated user is known, so API state can be scoped to them.
+ * In demo mode this is a pass-through, keeping the original provider tree.
+ */
+export function AuthGate({children}) {
+  const auth = useAuth()
+  const enabled = !!auth?.enabled
+  const user = auth?.user ?? null
+
+  if (enabled && !user) return null
+
+  return children
+}
+
+export {resourceData, createApiClient, ApiError}

@@ -1,12 +1,12 @@
 import {Users,Briefcase,Layers,Loader,PlaneTakeoff,Wallet} from 'lucide-react'
 import {ResponsiveContainer,AreaChart,Area,XAxis,YAxis,Tooltip,CartesianGrid,BarChart,Bar,PieChart,Pie,Cell,Legend} from 'recharts'
 import {useDB} from '../store'
-import {Stat,Card,PageHeader,Badge,Avatar,go} from '../ui'
+import {Stat,Card,PageHeader,Badge,Avatar,go,ReadOnlyBanner} from '../ui'
 import {jobStats,money,byId,fmtDate} from '../lib'
 import {STAGES} from '../data'
 const COL=['#0f766e','#0ea5e9','#f59e0b','#8b5cf6','#ef4444','#64748b']
 export default function Dashboard(){
-const {db}=useDB(),active=db.jobs.filter(j=>['Open','In Progress'].includes(j.status))
+const {db,apiMode}=useDB(),active=db.jobs.filter(j=>['Open','In Progress'].includes(j.status))
 const avail=active.reduce((a,j)=>a+jobStats(db,j).remaining,0)
 const proc=db.applications.filter(a=>['Employer Approved','Processing','Ready for Deployment'].includes(a.stage)).length
 const dep=db.applications.filter(a=>a.stage==='Deployed').length
@@ -17,6 +17,7 @@ const byCat=Object.entries(db.jobs.reduce((a,j)=>{a[j.category]=(a[j.category]||
 const pipe=STAGES.map(s=>({name:s.replace('Ready for Deployment','Ready').replace('Employer Approved','Approved').replace('Rejected/Withdrawn','Rejected'),Count:db.applications.filter(a=>a.stage===s).length}))
 return <>
 <PageHeader title="Dashboard" sub="Overview of your international recruitment business"/>
+{apiMode&&<ReadOnlyBanner module="Dashboard"/>}
 <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
 <Stat label="Total candidates" value={db.candidates.length} icon={Users} sub={`${db.candidates.filter(c=>c.availability==='Available').length} available`}/>
 <Stat label="Active job openings" value={active.length} icon={Briefcase} sub={`${db.jobs.length} total orders`}/>

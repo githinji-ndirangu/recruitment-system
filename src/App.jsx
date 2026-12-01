@@ -2,7 +2,8 @@ import {useEffect, useState} from 'react'
 import {LayoutDashboard,Briefcase,Building2,Users,GitMerge,Plane,FileText,Share2,Wallet,Receipt,BarChart3,ShieldCheck,Settings as SetI,Search,Bell,ChevronsLeft,ChevronsRight,Menu,RotateCcw,LogOut,UserRound} from 'lucide-react'
 import {useDB} from './store'
 import {useAuth} from './auth'
-import {useHash,go,cx,Avatar,inp,Btn,Modal} from './ui'
+import {useHash,go,cx,Avatar,inp,Btn,Modal,Confirm} from './ui'
+import ErrorBoundary from './components/ErrorBoundary'
 import {useIdleTimeout} from './hooks/useIdleTimeout'
 import Dashboard from './pages/Dashboard'
 import Jobs from './pages/Jobs'
@@ -29,7 +30,8 @@ const PAGE_PERMISSIONS={dashboard:'dashboard.view',jobs:'job_opportunities.view'
 export default function App(){
 const h=useHash(),[page='dashboard',id]=h.replace(/^#\/?/,'').split('/')
 const {enabled,user,loading,logout,can,sessionMessage}=useAuth()
-const {db,setDb,reset}=useDB(),[col,setCol]=useState(false),[mob,setMob]=useState(false),[q,setQ]=useState(''),[bell,setBell]=useState(false),[prof,setProf]=useState(false)
+const [col,setCol]=useState(false),[mob,setMob]=useState(false),[q,setQ]=useState(''),[bell,setBell]=useState(false),[prof,setProf]=useState(false),[resetOpen,setResetOpen]=useState(false),[searchHits,setSearchHits]=useState([])
+
 const effectivePage=enabled?(page||'dashboard'):page
 const permission=enabled?PAGE_PERMISSIONS[effectivePage]:null
 const denied=enabled&&effectivePage!=='profile'&&effectivePage!=='login'&&permission&&!can(permission)
@@ -37,16 +39,36 @@ const unknown=enabled&&effectivePage!=='login'&&effectivePage!=='profile'&&!API_
 const Page=enabled?(unknown?NotFound:denied?NoAccess:API_PAGES[effectivePage]||NotFound):(PAGES[page]||Dashboard)
 const {warning,stay}=useIdleTimeout(enabled&&!!user&&!user?.must_change_password,logout)
 useEffect(()=>{if(enabled&&user&&!user.must_change_password&&(page==='login'||page===''))go('dashboard')},[enabled,user,page])
-const res=q.length<2?[]:[...db.candidates.filter(c=>(c.name+c.phone+c.id+c.idNo).toLowerCase().includes(q.toLowerCase())).slice(0,4).map(c=>['candidates/'+c.id,c.name,'Candidate · '+c.occupation]),...db.jobs.filter(j=>j.title.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(j=>['jobs/'+j.id,j.title,'Job · '+j.country]),...db.employers.filter(e=>e.name.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(e=>['employers/'+e.id,e.name,'Employer · '+e.country])]
-const unread=db.notifications.filter(n=>!n.read).length
 const visibleNav=NAV.map(([group,items])=>[group,items.filter(([key])=>!enabled||!PAGE_PERMISSIONS[key]||can(PAGE_PERMISSIONS[key]))]).filter(([,items])=>items.length)
 const activeKey=enabled?effectivePage:page
 const displayName=enabled?user?.name||'Staff':"Amina Njoroge"
 const displayRole=enabled?user?.role?.name||'Staff':'Administrator'
 if(enabled&&loading)return <Splash/>
-if(enabled&&!user)return <Login message={sessionMessage}/>
+if(enabled&&!user)return <Login/>
 if(enabled&&user?.must_change_password)return <ChangePassword/>
-if(enabled&&effectivePage==='login')return <Splash/>
+if(enabled&&effectivePage==='login')return <Splash label="Opening workspace…"/>
+return <Workspace effectivePage={effectivePage} page={page} id={id} Page={Page} col={col} setCol={setCol} mob={mob} setMob={setMob} q={q} setQ={setQ} bell={bell} setBell={setBell} prof={prof} setProf={setProf} resetOpen={resetOpen} setResetOpen={setResetOpen} searchHits={searchHits} setSearchHits={setSearchHits} visibleNav={visibleNav} activeKey={activeKey} displayName={displayName} displayRole={displayRole} enabled={enabled} can={can} logout={logout} warning={warning} stay={stay}/>
+}
+
+function Workspace({effectivePage,page,id,Page,col,setCol,mob,setMob,q,setQ,bell,setBell,prof,setProf,resetOpen,setResetOpen,searchHits,setSearchHits,visibleNav,activeKey,displayName,displayRole,enabled,can,logout,warning,stay}){
+const dbStore=useDB()
+const store=dbStore || {}
+const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead}=store
+const notifications=db?.notifications||[]
+const unread=notifications.filter(n=>!n.read).length
+const notificationsSupported=!enabled||(db?.meta?.modules?.dashboard??true)
+useEffect(()=>{
+  const term=q.trim().toLowerCase()
+  if(term.length<2){setSearchHits([]);return}
+  const canSee=(collection)=>!enabled||(db?.meta?.modules?.[collection]??true)
+  const hits=[
+    ...(canSee('candidates')?(db?.candidates||[]).filter(c=>(c.name+c.phone+c.id+c.idNo).toLowerCase().includes(term)).slice(0,4).map(c=>['candidates/'+c.id,c.name,'Candidate · '+c.occupation]):[]),
+    ...(canSee('job_opportunities')?(db?.jobs||[]).filter(j=>j.title.toLowerCase().includes(term)).slice(0,3).map(j=>['jobs/'+j.id,j.title,'Job · '+j.country]):[]),
+    ...(canSee('employers')?(db?.employers||[]).filter(e=>e.name.toLowerCase().includes(term)).slice(0,3).map(e=>['employers/'+e.id,e.name,'Employer · '+e.country]):[]),
+  ]
+  setSearchHits(hits)
+},[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled])
+if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
 const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white',col?'w-16':'w-64')}>
 <div className="flex h-14 items-center gap-2 border-b border-slate-100 px-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">S</span>{!col&&<div className="leading-tight"><div className="text-sm font-semibold">Safari Global</div><div className="text-[11px] text-slate-500">Recruitment Mgmt</div></div>}</div>
 <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1 px-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">{g}</div>}{items.map(([k,l,I])=>{const on=activeKey===k;return <a key={k} href={'#/'+k} title={l} onClick={()=>setMob(false)} className={cx('mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm',on?'bg-teal-50 font-medium text-teal-800':'text-slate-600 hover:bg-slate-50',col&&'justify-center')}><I size={17}/>{!col&&l}</a>})}</div>)}</nav>
@@ -58,14 +80,17 @@ return <div className="flex h-screen">
 <header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4">
 <button className="lg:hidden" onClick={()=>setMob(true)}><Menu size={20}/></button>
 <div className="relative w-full max-w-md"><Search size={15} className="absolute left-3 top-2.5 text-slate-400"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
-{res.length>0&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">{res.map(r=><button key={r[0]} onClick={()=>{go(r[0]);setQ('')}} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50"><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500">{r[2]}</div></button>)}</div>}</div>
+{searchHits.length>0&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">{searchHits.map(r=><button key={r[0]} onClick={()=>{go(r[0]);setQ('')}} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50"><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500">{r[2]}</div></button>)}</div>}</div>
 <div className="ml-auto flex items-center gap-2">
 <div className="relative"><button onClick={()=>{setBell(!bell);setProf(false)}} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button>
-{bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Notifications<button className="text-xs font-normal text-teal-700" onClick={()=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:true}))}))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{db.notifications.map(n=><div key={n.id} className={cx('border-b border-slate-50 px-4 py-2.5 text-sm',!n.read&&'bg-teal-50/50')}>{n.text}</div>)}</div></div>}</div>
+{bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Notifications<button className="text-xs font-normal text-teal-700" onClick={()=>markAllNotificationsRead?.().catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)markNotificationRead?.(n.id).catch(()=>{})}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50',!n.read&&'bg-teal-50/50')}>{n.text}</button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500">Notifications are not available for your account.</div>}</div></div>}</div>
 <div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500">{displayRole}</div></div></button>
 {prof&&<div className="absolute right-0 top-12 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-{enabled?<><button onClick={()=>{go('profile');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><UserRound size={15}/>Profile</button>{can('settings.view')&&<button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><SetI size={15}/>Settings</button>}<button onClick={()=>{setProf(false);logout()}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15}/>Log out</button></>:<><button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><SetI size={15}/>Settings</button><button onClick={()=>{reset();setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"><RotateCcw size={15}/>Reset demo data</button></>}
+{enabled?<><button onClick={()=>{go('profile');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><UserRound size={15}/>Profile</button>{(can('settings.view')||can('users.view'))&&<button onClick={()=>{go(can('users.view')?'users':'settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><SetI size={15}/>Settings</button>}<button onClick={()=>{setProf(false);logout()}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut size={15}/>Log out</button></>:<><button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50"><SetI size={15}/>Settings</button><button onClick={()=>{setResetOpen(true);setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"><RotateCcw size={15}/>Reset demo data</button></>}
 </div>}</div></div></header>
-<main className="flex-1 overflow-y-auto p-4 lg:p-6" onClick={()=>{setBell(false);setProf(false)}}><div className="mx-auto max-w-[1400px]"><Page id={id} route={enabled?effectivePage:page}/></div></main></div>
+<main className="flex-1 overflow-y-auto p-4 lg:p-6" onClick={()=>{setBell(false);setProf(false)}}><div className="mx-auto max-w-[1400px]">
+{enabled&&error&&<div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"><span>{error}</span><Btn v="outline" onClick={refresh}>Retry</Btn></div>}
+<ErrorBoundary><Page id={id} route={enabled?effectivePage:page}/></ErrorBoundary></div></main></div>
+{resetOpen&&<Confirm msg="Reset all demo data to the original seed? This cannot be undone." onClose={()=>setResetOpen(false)} onYes={reset}/>}
 {warning&&<Modal title="Session timeout" onClose={stay} footer={<><Btn v="outline" onClick={stay}>Stay signed in</Btn><Btn v="danger" icon={LogOut} onClick={logout}>Log out</Btn></>}><p className="text-sm text-slate-600">You have been inactive for a while. You will be signed out soon to protect your account.</p></Modal>}
 </div>}

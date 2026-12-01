@@ -62,9 +62,14 @@ export function createApiClient(onUnauthorized = () => {}) {
     }
 
     if (csrf && JSON_METHODS.has(verb)) {
-      let token = readCookie('XSRF-TOKEN')
-      if (!token) token = await refreshCsrf()
-      if (token) requestHeaders['X-XSRF-TOKEN'] = token
+      try {
+        let token = readCookie('XSRF-TOKEN')
+        if (!token) token = await refreshCsrf()
+        if (token) requestHeaders['X-XSRF-TOKEN'] = token
+      } catch {
+        // Continue without a CSRF token; the server returns 419 and the caller
+        // shows the session-expired message instead of failing silently.
+      }
     }
 
     let response
@@ -127,6 +132,7 @@ export function createApiClient(onUnauthorized = () => {}) {
     request,
     get: (path, options) => request(path, {...options, method: 'GET'}),
     post: (path, body, options) => request(path, {...options, method: 'POST', body}),
+    put: (path, body, options) => request(path, {...options, method: 'PUT', body}),
     patch: (path, body, options) => request(path, {...options, method: 'PATCH', body}),
     delete: (path, options) => request(path, {...options, method: 'DELETE'}),
     refreshCsrf,

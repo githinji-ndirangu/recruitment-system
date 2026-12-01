@@ -1,9 +1,10 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 
-const DEFAULT_WARN_MS = 25 * 60 * 1000
-const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000
+// Defaults match the product requirement (warn at 25 min, log out at 30 min).
+export const IDLE_WARN_MS = 25 * 60 * 1000
+export const IDLE_TIMEOUT_MS = 30 * 60 * 1000
 
-export function useIdleTimeout(enabled, onTimeout, warnMs = DEFAULT_WARN_MS, timeoutMs = DEFAULT_TIMEOUT_MS) {
+export function useIdleTimeout(enabled, onTimeout, warnMs = IDLE_WARN_MS, timeoutMs = IDLE_TIMEOUT_MS) {
   const [warning, setWarning] = useState(false)
   const timers = useRef({warn: null, logout: null})
   const warningRef = useRef(false)
@@ -44,12 +45,17 @@ export function useIdleTimeout(enabled, onTimeout, warnMs = DEFAULT_WARN_MS, tim
     const activity = () => {
       if (!warningRef.current) start()
     }
+    const onStorage = (event) => {
+      if (event.key === 'irms.idle.ping' && !warningRef.current) start()
+    }
     const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart']
 
     events.forEach((event) => window.addEventListener(event, activity, true))
+    window.addEventListener('storage', onStorage)
 
     return () => {
       events.forEach((event) => window.removeEventListener(event, activity, true))
+      window.removeEventListener('storage', onStorage)
       clear()
     }
   }, [clear, enabled, start])
