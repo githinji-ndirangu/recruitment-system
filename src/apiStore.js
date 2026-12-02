@@ -33,9 +33,9 @@ const EMPTY_DB = {
  * /api/bootstrap, calls the REST API for writes, and keeps the same
  * collection names and field shapes the pages already expect.
  */
-export function useApiDb(api, user, enabled, toast) {
+export function useApiDb(api, toast) {
   const [db, setDb] = useState(EMPTY_DB)
-  const [loading, setLoading] = useState(enabled && !!user)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const apply = useCallback((payload) => {
@@ -45,8 +45,6 @@ export function useApiDb(api, user, enabled, toast) {
   }, [])
 
   const bootstrap = useCallback(async () => {
-    if (!enabled || !user) return
-
     setLoading(true)
     setError('')
 
@@ -58,17 +56,11 @@ export function useApiDb(api, user, enabled, toast) {
     } finally {
       setLoading(false)
     }
-  }, [api, apply, enabled, user])
+  }, [api, apply])
 
   useEffect(() => {
-    if (!enabled || !user) {
-      setDb(EMPTY_DB)
-      setLoading(false)
-      return
-    }
-
     bootstrap()
-  }, [bootstrap, enabled, user])
+  }, [bootstrap])
 
   const upsert = useCallback((collection, item) => {
     setDb((current) => {

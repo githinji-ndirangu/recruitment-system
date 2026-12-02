@@ -1,5 +1,5 @@
 import {useCallback, useContext, useEffect, useMemo, useState} from 'react'
-import {ApiError, createApiClient, resourceData} from './api'
+import {createApiClient} from './api'
 import {AuthContext} from './authContext'
 import {USE_API} from './config'
 
@@ -115,20 +115,3 @@ export function AuthProvider({children}) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
-/**
- * Rendered inside AuthProvider by DBProvider: in API mode children mount only
- * once the authenticated user is known, so API state can be scoped to them.
- * In demo mode this is a pass-through, keeping the original provider tree.
- */
-export function AuthGate({children}) {
-  const auth = useAuth()
-  const enabled = !!auth?.enabled
-  const user = auth?.user ?? null
-
-  if (enabled && !user) return null
-
-  return children
-}
-
-export {resourceData, createApiClient, ApiError}

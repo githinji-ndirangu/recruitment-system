@@ -17,8 +17,6 @@ import Finance from './pages/Finance'
 import Expenses from './pages/Expenses'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
-import Login from './pages/Login'
-import ChangePassword from './pages/ChangePassword'
 import Profile from './pages/Profile'
 import {NoAccess,NotFound,Splash} from './pages/Status'
 
@@ -29,7 +27,7 @@ const PAGE_PERMISSIONS={dashboard:'dashboard.view',jobs:'job_opportunities.view'
 
 export default function App(){
 const h=useHash(),[page='dashboard',id]=h.replace(/^#\/?/,'').split('/')
-const {enabled,user,loading,logout,can,sessionMessage}=useAuth()
+const {enabled,user,logout,can}=useAuth()
 const [col,setCol]=useState(false),[mob,setMob]=useState(false),[q,setQ]=useState(''),[bell,setBell]=useState(false),[prof,setProf]=useState(false),[resetOpen,setResetOpen]=useState(false),[searchHits,setSearchHits]=useState([])
 
 const effectivePage=enabled?(page||'dashboard'):page
@@ -43,9 +41,6 @@ const visibleNav=NAV.map(([group,items])=>[group,items.filter(([key])=>!enabled|
 const activeKey=enabled?effectivePage:page
 const displayName=enabled?user?.name||'Staff':"Amina Njoroge"
 const displayRole=enabled?user?.role?.name||'Staff':'Administrator'
-if(enabled&&loading)return <Splash/>
-if(enabled&&!user)return <Login/>
-if(enabled&&user?.must_change_password)return <ChangePassword/>
 if(enabled&&effectivePage==='login')return <Splash label="Opening workspace…"/>
 return <ErrorBoundary><Workspace effectivePage={effectivePage} page={page} id={id} Page={Page} col={col} setCol={setCol} mob={mob} setMob={setMob} q={q} setQ={setQ} bell={bell} setBell={setBell} prof={prof} setProf={setProf} resetOpen={resetOpen} setResetOpen={setResetOpen} searchHits={searchHits} setSearchHits={setSearchHits} visibleNav={visibleNav} activeKey={activeKey} displayName={displayName} displayRole={displayRole} enabled={enabled} can={can} logout={logout} warning={warning} stay={stay}/></ErrorBoundary>
 }

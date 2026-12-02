@@ -1,17 +1,13 @@
-import {createContext,useContext,useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {seed,ALLOC} from './data'
 import {jobStats} from './lib'
-import {useApiDb} from './apiStore'
-import {AuthGate, useAuth as useApiAuth} from './auth'
-import {AuthContext} from './authContext'
-const KEY='irms.v1',Ctx=createContext()
-export const useDB=()=>useContext(Ctx)
+import {DBContext} from './dbContext'
+import {Toasts} from './components/Toasts'
+export {useDB} from './dbContext'
+const KEY='irms.v1'
 const load=()=>{try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch{}return seed()}
 
-function Toasts({toasts}){
-return <div className="fixed bottom-4 right-4 z-[100] space-y-2">{toasts.map(t=><div key={t.id} className={`rounded-lg px-4 py-2.5 text-sm text-white shadow-lg ${t.t==='err'?'bg-red-600':'bg-slate-900'}`}>{t.m}</div>)}</div>}
-
-function DemoDbProvider({children}){
+export function LocalDBProvider({children}){
 const [db,setDb]=useState(load),ref=useRef(db);ref.current=db
 const [toasts,setToasts]=useState([])
 useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}},[db])
@@ -37,18 +33,4 @@ const markAllNotificationsRead=()=>setDb(d=>({...d,notifications:d.notifications
 const markNotificationRead=id=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:n.id===id?true:n.read}))}))
 const saveSettingsList=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:[...(d.settings[key]||[]),name]}}))
 const deleteSettingsListItem=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:(d.settings[key]||[]).filter(x=>x!==name)}}))
-return <Ctx.Provider value={{db,save,remove,moveApp,setSettings,saveSettingsList,deleteSettingsListItem,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></Ctx.Provider>}
-
-function ApiDbProvider({children}){
-// API mode is incomplete in Phase 4 run 1; see README before enabling
-// VITE_USE_API. The demo path below is the verified, supported mode.
-const {api,user}=useApiAuth(),[toasts,setToasts]=useState([])
-const toast=(m,t='ok')=>{const id=Math.random();setToasts(x=>[...x,{id,m,t}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),3200)}
-const value=useApiDb(api,user,true,toast)
-return <Ctx.Provider value={value}>{children}<Toasts toasts={toasts}/></Ctx.Provider>}
-
-export function DBProvider({children}){
-const auth=useContext(AuthContext)
-const enabled=!!auth?.enabled
-return enabled?<AuthGate><ApiDbProvider>{children}</ApiDbProvider></AuthGate>:<DemoDbProvider>{children}</DemoDbProvider>
-}
+return <DBContext.Provider value={{db,save,remove,moveApp,setSettings,saveSettingsList,deleteSettingsListItem,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}
