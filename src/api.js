@@ -4,12 +4,21 @@ const BASE = API_URL.replace(/\/$/, '')
 const JSON_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 export class ApiError extends Error {
-  constructor(status, message, payload = null) {
+  constructor(status, message, payload = null, serverMessage = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.payload = payload
+    // The user-facing message is deliberately friendly for some statuses, so
+    // the raw server text is kept here for debugging and for callers that need
+    // the precise reason (for example the payments overpayment explanation).
+    this.serverMessage = serverMessage ?? message
   }
+}
+
+/** Statuses whose server wording is replaced by a single friendly message. */
+const FRIENDLY_STATUS = {
+  403: "You don't have permission to do that.",
 }
 
 const readCookie = (name) => {
@@ -93,17 +102,19 @@ export function createApiClient(onUnauthorized = () => {}) {
         payload = await response.json().catch(() => null)
       }
 
-      const message =
+      const serverMessage =
         payload?.message ||
         (response.status === 419
           ? 'Your session expired. Please sign in again.'
           : `Request failed (${response.status}).`)
 
+      const message = FRIENDLY_STATUS[response.status] || serverMessage
+
       if ([401, 419].includes(response.status) && !skipAuthRedirect) {
         onUnauthorized(message)
       }
 
-      throw new ApiError(response.status, message, payload)
+      throw new ApiError(response.status, message, payload, serverMessage)
     }
 
     if (response.status === 204) return null
