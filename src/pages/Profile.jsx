@@ -152,7 +152,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="absolute -bottom-1 -right-1 rounded-full border border-slate-200 bg-white p-1.5 text-slate-600 shadow-sm hover:bg-slate-50"
+                className="absolute -bottom-1 -right-1 rounded-full border border-slate-200 bg-white p-1.5 text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none dark:hover:bg-slate-800"
                 aria-label="Choose profile photo"
               >
                 <Camera size={14} />
@@ -165,14 +165,14 @@ export default function Profile() {
                 className="hidden"
               />
             </div>
-            <h2 className="mt-3 text-base font-semibold text-slate-900">{user?.name}</h2>
+            <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">{user?.name}</h2>
             <div className="mt-1">
               <Badge t="blue">{user?.role?.name || 'Staff'}</Badge>
             </div>
-            <div className="mt-4 w-full space-y-2 text-left text-sm text-slate-600">
-              <div className="flex items-center gap-2"><Mail size={14} className="text-slate-400" />{user?.email}</div>
-              <div className="flex items-center gap-2"><Phone size={14} className="text-slate-400" />{user?.phone || 'No phone number'}</div>
-              <div className="flex items-center gap-2"><ShieldCheck size={14} className="text-slate-400" />Last login: {fmtDate(user?.last_login_at)}</div>
+            <div className="mt-4 w-full space-y-2 text-left text-sm text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-2"><Mail size={14} className="text-slate-400 dark:text-slate-500" />{user?.email}</div>
+              <div className="flex items-center gap-2"><Phone size={14} className="text-slate-400 dark:text-slate-500" />{user?.phone || 'No phone number'}</div>
+              <div className="flex items-center gap-2"><ShieldCheck size={14} className="text-slate-400 dark:text-slate-500" />Last login: {fmtDate(user?.last_login_at)}</div>
             </div>
           </div>
         </Card>
@@ -191,8 +191,8 @@ export default function Profile() {
               </Lbl>
             </div>
 
-            {profileError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{profileError}</div>}
-            {profileSuccess && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{profileSuccess}</div>}
+            {profileError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{profileError}</div>}
+            {profileSuccess && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">{profileSuccess}</div>}
 
             <div className="flex justify-end">
               <Btn type="submit" disabled={savingProfile}>
@@ -211,11 +211,11 @@ export default function Profile() {
               options={[['system', 'System default'], ['light', 'Light'], ['dark', 'Dark']]}
             />
           </Lbl>
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
             Choose a fixed theme or follow your operating system. The choice applies immediately and is saved to your account.
           </p>
-          {savingTheme && <div className="mt-2 flex items-center gap-2 text-xs text-slate-500"><Loader2 size={13} className="animate-spin" />Saving…</div>}
-          {themeMessage && <div className="mt-2 text-xs text-teal-700">{themeMessage}</div>}
+          {savingTheme && <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Loader2 size={13} className="animate-spin" />Saving…</div>}
+          {themeMessage && <div className="mt-2 text-xs text-teal-700 dark:text-teal-300">{themeMessage}</div>}
         </Card>
 
         <Card title="Change password" className="lg:col-span-2">
@@ -226,7 +226,7 @@ export default function Profile() {
             submitLabel="Change password"
           />
           {passwordSuccess && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
               <Check size={15} />
               {passwordSuccess}
             </div>

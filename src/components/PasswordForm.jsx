@@ -21,8 +21,8 @@ function StrengthMeter({password}) {
   const score = passwordStrength(password)
   if (!password) return null
 
-  const colors = ['bg-red-400', 'bg-orange-400', 'bg-amber-400', 'bg-sky-500', 'bg-teal-600']
-  const color = colors[Math.max(0, score - 1)] || 'bg-slate-200'
+  const colors = ['bg-red-400', 'bg-orange-400', 'bg-amber-400', 'bg-sky-500 dark:bg-sky-400', 'bg-teal-600 dark:bg-teal-400']
+  const color = colors[Math.max(0, score - 1)] || 'bg-slate-200 dark:bg-slate-700'
 
   return (
     <div className="mt-2">
@@ -30,11 +30,11 @@ function StrengthMeter({password}) {
         {[1, 2, 3, 4, 5].map((segment) => (
           <span
             key={segment}
-            className={cx('h-1.5 flex-1 rounded-full', segment <= score ? color : 'bg-slate-200')}
+            className={cx('h-1.5 flex-1 rounded-full', segment <= score ? color : 'bg-slate-200 dark:bg-slate-700')}
           />
         ))}
       </div>
-      <div className="mt-1 text-[11px] text-slate-500">{LEVELS[score]}</div>
+      <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{LEVELS[score]}</div>
     </div>
   )
 }
@@ -103,7 +103,7 @@ export default function PasswordForm({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100"
+            className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -123,7 +123,7 @@ export default function PasswordForm({
       </Lbl>
 
       {(localError || error) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
           {localError || error}
         </div>
       )}

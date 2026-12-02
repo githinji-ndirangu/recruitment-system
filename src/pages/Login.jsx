@@ -37,38 +37,38 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white shadow-sm">
             S
           </span>
           <div>
-            <div className="text-lg font-semibold tracking-tight text-slate-900">Safari Global</div>
-            <div className="text-xs text-slate-500">Recruitment Management System</div>
+            <div className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">Safari Global</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Recruitment Management System</div>
           </div>
           <div className="ml-auto">
             <ThemeToggle compact />
           </div>
         </div>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-8">
           <div className="mb-6">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">Staff sign in</h1>
-            <p className="mt-1 text-sm text-slate-500">Access the Safari Global recruitment workspace.</p>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Staff sign in</h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Access the Safari Global recruitment workspace.</p>
           </div>
 
           {sessionMessage && (
-            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
               {sessionMessage}
             </div>
           )}
 
           <form onSubmit={submit} className="space-y-4">
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-600">Email</span>
+              <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Email</span>
               <div className="relative">
-                <Mail size={15} className="absolute left-3 top-2.5 text-slate-400" />
+                <Mail size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" />
                 <input
                   type="email"
                   value={email}
@@ -82,13 +82,13 @@ export default function Login() {
                   autoFocus
                 />
               </div>
-              {fieldErrors.email && <span className="mt-1 block text-xs text-red-600">{fieldErrors.email}</span>}
+              {fieldErrors.email && <span className="mt-1 block text-xs text-red-600 dark:text-red-400">{fieldErrors.email}</span>}
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-600">Password</span>
+              <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Password</span>
               <div className="relative">
-                <LockKeyhole size={15} className="absolute left-3 top-2.5 text-slate-400" />
+                <LockKeyhole size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -103,19 +103,19 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100"
+                  className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
               {fieldErrors.password && (
-                <span className="mt-1 block text-xs text-red-600">{fieldErrors.password}</span>
+                <span className="mt-1 block text-xs text-red-600 dark:text-red-400">{fieldErrors.password}</span>
               )}
             </label>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
                 <LockKeyhole size={16} className="mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -127,12 +127,12 @@ export default function Login() {
             </Btn>
           </form>
 
-          <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+          <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
             Contact your administrator for access.
           </p>
         </section>
 
-        <p className="mt-5 text-center text-[11px] text-slate-400">
+        <p className="mt-5 text-center text-[11px] text-slate-400 dark:text-slate-500">
           Authorised Safari Global staff only.
         </p>
       </div>
