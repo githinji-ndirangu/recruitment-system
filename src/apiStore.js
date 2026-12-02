@@ -297,6 +297,43 @@ export function useApiDb(api, toast) {
   )
 
   /**
+   * Payments are create-only: the server refuses edits and deletes, and a
+   * mistake is corrected by voiding. Errors are re-thrown so the form can show
+   * the server's explanation, including the overpayment refusal.
+   */
+  const createPayment = useCallback(
+    async (values) => {
+      const payload = await api.post('/payments', values)
+      const saved = resourceData(payload)
+      upsert('payments', saved)
+      const candidate = (dbRef.current.candidates || []).find((row) => row.id === saved.candId)
+      toast(`Payment of ${saved.amount?.toLocaleString?.() ?? saved.amount} recorded for ${candidate?.name || 'the candidate'}`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const voidPayment = useCallback(
+    async (id, reason) => {
+      const payload = await api.post(`/payments/${encodeURIComponent(id)}/void`, {reason})
+      const saved = resourceData(payload)
+      upsert('payments', saved)
+      toast(`Payment ${id} voided`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  /** Agency-wide finance figures, computed per candidate by the server. */
+  const loadFinanceSummary = useCallback(async () => resourceData(await api.get('/finance/summary')), [api])
+
+  /** Everything the printed receipt needs, including the agency details. */
+  const loadReceipt = useCallback(
+    async (id) => resourceData(await api.get(`/payments/${encodeURIComponent(id)}/receipt`)),
+    [api],
+  )
+
+  /**
    * Deployment edits (visa, contract, flight, travel date, status) go through
    * the server, which owns the travel-date and readiness rules and forwards
    * status changes to the stage service. The returned bundle refreshes the
@@ -456,6 +493,10 @@ export function useApiDb(api, toast) {
       assignApp,
       updateDeployment,
       deleteDeployment,
+      createPayment,
+      voidPayment,
+      loadFinanceSummary,
+      loadReceipt,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
@@ -487,6 +528,10 @@ export function useApiDb(api, toast) {
       assignApp,
       updateDeployment,
       deleteDeployment,
+      createPayment,
+      voidPayment,
+      loadFinanceSummary,
+      loadReceipt,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
