@@ -334,6 +334,96 @@ export function useApiDb(api, toast) {
   )
 
   /**
+   * Expenses are corrected by voiding, never by deleting, so the running costs
+   * keep their history. Errors are re-thrown so the form can show the reason.
+   */
+  const createExpense = useCallback(
+    async (values) => {
+      const saved = resourceData(await api.post('/expenses', values))
+      upsert('expenses', saved)
+      toast(`Expense of ${saved.amount?.toLocaleString?.() ?? saved.amount} recorded`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const updateExpense = useCallback(
+    async (id, values) => {
+      const saved = resourceData(await api.patch(`/expenses/${encodeURIComponent(id)}`, values))
+      upsert('expenses', saved)
+      toast('Expense updated')
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const voidExpense = useCallback(
+    async (id, reason) => {
+      const saved = resourceData(await api.post(`/expenses/${encodeURIComponent(id)}/void`, {reason}))
+      upsert('expenses', saved)
+      toast(`Expense ${id} voided`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  /**
+   * Commission status is derived by the server from the approval marker and
+   * the payments behind it, so nothing here sends a status.
+   */
+  const createCommission = useCallback(
+    async (values) => {
+      const saved = resourceData(await api.post('/commissions', values))
+      upsert('commissions', saved)
+      toast(`Commission of ${saved.amount?.toLocaleString?.() ?? saved.amount} recorded`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const approveCommission = useCallback(
+    async (id) => {
+      const saved = resourceData(await api.post(`/commissions/${encodeURIComponent(id)}/approve`))
+      upsert('commissions', saved)
+      toast(`Commission ${id} approved`)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const payCommission = useCallback(
+    async (id, values) => {
+      const bundle = resourceData(await api.post(`/commissions/${encodeURIComponent(id)}/payments`, values)) || {}
+      if (bundle.commission) upsert('commissions', bundle.commission)
+      toast(`Commission payment of ${bundle.payment?.amount?.toLocaleString?.() ?? ''} recorded`)
+      return bundle
+    },
+    [api, toast, upsert],
+  )
+
+  const voidCommissionPayment = useCallback(
+    async (id, paymentId, reason) => {
+      const bundle =
+        resourceData(
+          await api.post(
+            `/commissions/${encodeURIComponent(id)}/payments/${encodeURIComponent(paymentId)}/void`,
+            {reason},
+          ),
+        ) || {}
+      if (bundle.commission) upsert('commissions', bundle.commission)
+      toast(`Commission payment ${paymentId} voided`)
+      return bundle
+    },
+    [api, toast, upsert],
+  )
+
+  /** Every payment recorded against one commission, voided ones included. */
+  const loadCommissionPayments = useCallback(
+    async (id) => (resourceData(await api.get(`/commissions/${encodeURIComponent(id)}`)) || {}).payments || [],
+    [api],
+  )
+
+  /**
    * Deployment edits (visa, contract, flight, travel date, status) go through
    * the server, which owns the travel-date and readiness rules and forwards
    * status changes to the stage service. The returned bundle refreshes the
@@ -497,6 +587,14 @@ export function useApiDb(api, toast) {
       voidPayment,
       loadFinanceSummary,
       loadReceipt,
+      createExpense,
+      updateExpense,
+      voidExpense,
+      createCommission,
+      approveCommission,
+      payCommission,
+      voidCommissionPayment,
+      loadCommissionPayments,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
@@ -532,6 +630,14 @@ export function useApiDb(api, toast) {
       voidPayment,
       loadFinanceSummary,
       loadReceipt,
+      createExpense,
+      updateExpense,
+      voidExpense,
+      createCommission,
+      approveCommission,
+      payCommission,
+      voidCommissionPayment,
+      loadCommissionPayments,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
