@@ -90,6 +90,7 @@ function RuleList({config}) {
 
   return <Card pad={false} title="Commission rules" action={editable&&<Btn icon={Plus} onClick={()=>setForm({type:'Fixed'})}>Add rule</Btn>}>
     {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+    <div className="border-b border-slate-100 px-4 py-3 text-sm text-slate-600">These rules are not yet applied to commission calculations. Commissions currently use each broker's own terms.</div>
     <Table rows={rows} cols={[
       {h:'Rule',r:r=><b>{r.name}</b>},
       {h:'Type',r:r=>r.type},

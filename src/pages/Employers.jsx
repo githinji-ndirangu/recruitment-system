@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {Plus,Pencil,Trash2} from 'lucide-react'
 import {useDB} from '../store'
 import {useAuth} from '../auth'
-import {Btn,Card,PageHeader,Badge,Table,Sel,SearchBox,FormModal,Modal,go,Info,Confirm,ReadOnlyBanner} from '../ui'
+import {Btn,Card,PageHeader,Badge,Table,Sel,SearchBox,FormModal,Modal,go,Info,Confirm} from '../ui'
 import {jobStats,byId,fmtDate} from '../lib'
 export default function Employers({id}){const {db,save,remove,apiMode}=useDB(),{can}=useAuth(),[q,setQ]=useState(''),[co,setCo]=useState(''),[m,setM]=useState(null),[sel,setSel]=useState(id||null),[del,setDel]=useState(null)
 const canCreate=can('employers.create'),canEdit=can('employers.edit'),canDelete=can('employers.delete')
