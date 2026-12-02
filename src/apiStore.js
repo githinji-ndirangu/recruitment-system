@@ -29,6 +29,16 @@ const EMPTY_DB = {
 }
 
 /**
+ * Collection name -> REST path. Any collection listed here is read/write in
+ * API mode; everything else stays read-only until its module is migrated.
+ */
+const WRITABLE = {
+  employers: '/employers',
+  brokers: '/brokers',
+  jobs: '/jobs',
+}
+
+/**
  * API-backed implementation of the useDB() contract. It hydrates from
  * /api/bootstrap, calls the REST API for writes, and keeps the same
  * collection names and field shapes the pages already expect.
@@ -85,8 +95,8 @@ export function useApiDb(api, toast) {
 
   const save = useCallback(
     async (collection, item, prefix, msg) => {
-      if (collection === 'employers' || collection === 'brokers') {
-        const path = `/${collection}`
+      if (WRITABLE[collection]) {
+        const path = WRITABLE[collection]
         const payload = await api.request(item.id ? `${path}/${encodeURIComponent(item.id)}` : path, {
           method: item.id ? 'PATCH' : 'POST',
           body: item,
@@ -128,8 +138,8 @@ export function useApiDb(api, toast) {
   const remove = useCallback(
     async (collection, id, msg) => {
       try {
-        if (collection === 'employers' || collection === 'brokers') {
-          await api.delete(`/${collection}/${encodeURIComponent(id)}`)
+        if (WRITABLE[collection]) {
+          await api.delete(`${WRITABLE[collection]}/${encodeURIComponent(id)}`)
           replace(collection, id)
           if (msg) toast(msg)
           return true
