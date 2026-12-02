@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {resourceData} from './api'
 
 const EMPTY_DB = {
@@ -37,7 +37,12 @@ const WRITABLE = {
   brokers: '/brokers',
   jobs: '/jobs',
   candidates: '/candidates',
+  applications: '/applications',
 }
+
+/** Replaces a row by id, or prepends it when it does not exist yet. */
+const upsertRow = (list = [], item) =>
+  list.some((row) => row.id === item.id) ? list.map((row) => (row.id === item.id ? item : row)) : [item, ...list]
 
 /**
  * API-backed implementation of the useDB() contract. It hydrates from
@@ -48,6 +53,13 @@ export function useApiDb(api, toast) {
   const [db, setDb] = useState(EMPTY_DB)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  // Read through a ref where a callback only needs the latest names for a
+  // toast, so those callbacks keep a stable identity for the pages.
+  const dbRef = useRef(db)
+  useEffect(() => {
+    dbRef.current = db
+  }, [db])
 
   const apply = useCallback((payload) => {
     const next = payload && payload.data !== undefined ? payload.data : payload
@@ -244,9 +256,86 @@ export function useApiDb(api, toast) {
     [api, toast, upsert],
   )
 
-  const moveApp = useCallback(async () => {
-    throw new Error('Applications are read-only until their API integration is complete.')
+  /**
+   * Applies the stage-move bundle the server returns, so job statistics,
+   * candidate availability and the deployment list are never stale after a
+   * move. Nothing here is guessed locally.
+   */
+  const applyMove = useCallback((bundle) => {
+    setDb((current) => {
+      const next = {...current}
+
+      if (bundle.application) next.applications = upsertRow(current.applications, bundle.application)
+      if (bundle.job) next.jobs = upsertRow(current.jobs, bundle.job)
+      if (bundle.candidate) next.candidates = upsertRow(current.candidates, bundle.candidate)
+      if (bundle.deployment) next.deployments = upsertRow(current.deployments, bundle.deployment)
+
+      return next
+    })
   }, [])
+
+  /**
+   * Moves an application through the pipeline. The server owns the rules, so
+   * state only changes from its response; a 409 leaves everything untouched
+   * and surfaces the server message.
+   */
+  const moveApp = useCallback(
+    async (appId, stage) => {
+      if (!appId || !stage) return false
+
+      try {
+        const payload = await api.patch(`/applications/${encodeURIComponent(appId)}/stage`, {stage})
+        applyMove(resourceData(payload) || {})
+        toast(`Moved to ${stage}`)
+        return true
+      } catch (err) {
+        toast(err?.message || 'Unable to move this application.', 'err')
+        return false
+      }
+    },
+    [api, applyMove, toast],
+  )
+
+  const assignApp = useCallback(
+    async (candId, jobId) => {
+      try {
+        const payload = await api.post('/applications', {candId, jobId})
+        const saved = resourceData(payload)
+        upsert('applications', saved)
+
+        const candidate = (dbRef.current.candidates || []).find((row) => row.id === candId)
+        const job = (dbRef.current.jobs || []).find((row) => row.id === jobId)
+        toast(`${candidate?.name || 'Candidate'} matched to ${job?.title || 'the opening'}`)
+
+        return saved
+      } catch (err) {
+        toast(err?.message || 'Unable to assign this candidate.', 'err')
+        return null
+      }
+    },
+    [api, toast, upsert],
+  )
+
+  /**
+   * Server-ranked candidates for one opening, with the score breakdown and the
+   * allocation flags. Reading stays server-side so the matching view cannot
+   * disagree with the API about who is unavailable.
+   */
+  const loadMatches = useCallback(
+    async (jobId, {includeOtherCategories = false, includeUnavailable = false} = {}) => {
+      if (!jobId) return []
+
+      const params = new URLSearchParams()
+      if (includeOtherCategories) params.set('include_other_categories', 'true')
+      if (includeUnavailable) params.set('include_unavailable', 'true')
+
+      const query = params.toString()
+      const payload = await api.get(`/jobs/${encodeURIComponent(jobId)}/matches${query ? `?${query}` : ''}`)
+
+      return resourceData(payload) || []
+    },
+    [api],
+  )
 
   const setSettings = useCallback(async (patch) => {
     if (patch.roles?.__syncRole) {
@@ -330,6 +419,8 @@ export function useApiDb(api, toast) {
       save,
       remove,
       moveApp,
+      assignApp,
+      loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
       uploadCandidateCv,
@@ -357,6 +448,8 @@ export function useApiDb(api, toast) {
       save,
       remove,
       moveApp,
+      assignApp,
+      loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
       uploadCandidateCv,

@@ -28,9 +28,11 @@ save('applications',{...a,stage})
 if(['Processing','Ready for Deployment','Deployed'].includes(stage)&&!d.deployments.some(x=>x.appId===a.id))save('deployments',{appId:a.id,candId:a.candId,jobId:a.jobId,visa:'Not Started',contract:'Pending',flight:'Not Booked',travelDate:'',status:'Preparing'},'D')
 if(stage==='Deployed')setDb(s=>({...s,deployments:s.deployments.map(x=>x.appId===a.id?{...x,status:'Deployed'}:x),candidates:s.candidates.map(c=>c.id===a.candId?{...c,availability:'Placed'}:c)}))
 const c=d.candidates.find(x=>x.id===a.candId);log(`${c?.name} moved to "${stage}" for ${job.title}`,a.candId);toast(`Moved to ${stage}`);return true}
+const assignApp=(candId,jobId)=>{const d=ref.current,j=d.jobs.find(x=>x.id===jobId),c=d.candidates.find(x=>x.id===candId)
+return save('applications',{candId,jobId,stage:'Matched',date:new Date().toISOString().slice(0,10)},'A',`${c?.name} matched to ${j?.title}`)}
 const reset=()=>{localStorage.removeItem(KEY);setDb(seed());toast('Demo data reset')}
 const markAllNotificationsRead=()=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:true}))}))
 const markNotificationRead=id=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:n.id===id?true:n.read}))}))
 const saveSettingsList=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:[...(d.settings[key]||[]),name]}}))
 const deleteSettingsListItem=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:(d.settings[key]||[]).filter(x=>x!==name)}}))
-return <DBContext.Provider value={{db,save,remove,moveApp,setSettings,saveSettingsList,deleteSettingsListItem,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}
+return <DBContext.Provider value={{db,save,remove,moveApp,assignApp,setSettings,saveSettingsList,deleteSettingsListItem,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}

@@ -23,6 +23,13 @@ return <div className={cx('fixed inset-0 z-50 flex bg-slate-900/40',drawer?'just
 <div className="overflow-y-auto p-5">{children}</div>{footer&&<footer className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">{footer}</footer>}</div></div>}
 export const Lbl=({l,children,err,span})=><label className={cx('block',span&&'sm:col-span-2')}><span className="mb-1 block text-xs font-medium text-slate-600">{l}</span>{children}{err&&<span className="mt-1 block text-xs text-red-600">{err}</span>}</label>
 export const Sel=({value,onChange,options,all,className})=><select value={value} onChange={e=>onChange(e.target.value)} className={cx(inp,'pr-8',className)}>{all&&<option value="">{all}</option>}{options.map(o=>Array.isArray(o)?<option key={o[0]} value={o[0]}>{o[1]}</option>:<option key={o}>{o}</option>)}</select>
+// A stage select that holds the requested value while the server decides. On a
+// refused move it falls back to the stored stage, so the control reverts.
+export function StageSelect({value,onChange,options,className,busy,disabled}){
+const [pending,setPending]=useState(null)
+const shown=pending??value
+const change=async next=>{if(next===shown)return;setPending(next);try{await onChange(next)}finally{setPending(null)}}
+return <select value={shown} disabled={disabled||busy||pending!==null} onChange={e=>change(e.target.value)} className={cx(inp,'pr-8',className)}>{options.map(o=>Array.isArray(o)?<option key={o[0]} value={o[0]}>{o[1]}</option>:<option key={o}>{o}</option>)}</select>}
 export const SearchBox=({value,onChange,placeholder='Search…'})=><div className="relative"><SI size={15} className="absolute left-3 top-2.5 text-slate-400"/><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} className={cx(inp,'w-56 pl-9')}/></div>
 export function FormModal({title,fields,initial={},onSave,onClose,validate,wide=true,saveLabel='Save',disabled=false,notice}){
 const [v,setV]=useState(initial),[e,setE]=useState({}),[err,setErr]=useState(''),[busy,setBusy]=useState(false);const set=(k,x)=>setV(s=>({...s,[k]:x}))
