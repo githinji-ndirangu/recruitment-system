@@ -47,7 +47,7 @@ if(enabled&&loading)return <Splash/>
 if(enabled&&!user)return <Login/>
 if(enabled&&user?.must_change_password)return <ChangePassword/>
 if(enabled&&effectivePage==='login')return <Splash label="Opening workspace…"/>
-return <Workspace effectivePage={effectivePage} page={page} id={id} Page={Page} col={col} setCol={setCol} mob={mob} setMob={setMob} q={q} setQ={setQ} bell={bell} setBell={setBell} prof={prof} setProf={setProf} resetOpen={resetOpen} setResetOpen={setResetOpen} searchHits={searchHits} setSearchHits={setSearchHits} visibleNav={visibleNav} activeKey={activeKey} displayName={displayName} displayRole={displayRole} enabled={enabled} can={can} logout={logout} warning={warning} stay={stay}/>
+return <ErrorBoundary><Workspace effectivePage={effectivePage} page={page} id={id} Page={Page} col={col} setCol={setCol} mob={mob} setMob={setMob} q={q} setQ={setQ} bell={bell} setBell={setBell} prof={prof} setProf={setProf} resetOpen={resetOpen} setResetOpen={setResetOpen} searchHits={searchHits} setSearchHits={setSearchHits} visibleNav={visibleNav} activeKey={activeKey} displayName={displayName} displayRole={displayRole} enabled={enabled} can={can} logout={logout} warning={warning} stay={stay}/></ErrorBoundary>
 }
 
 function Workspace({effectivePage,page,id,Page,col,setCol,mob,setMob,q,setQ,bell,setBell,prof,setProf,resetOpen,setResetOpen,searchHits,setSearchHits,visibleNav,activeKey,displayName,displayRole,enabled,can,logout,warning,stay}){
