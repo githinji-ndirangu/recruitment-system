@@ -205,6 +205,45 @@ export function useApiDb(api, toast) {
   const uploadCandidateCv = useCallback((id, file) => sendCandidateFile(id, 'cv', file), [sendCandidateFile])
   const removeCandidateCv = useCallback((id, msg) => clearCandidateFile(id, 'cv', msg), [clearCandidateFile])
 
+  const candidateDocumentPath = (id, type, forFile = false) =>
+    `/candidates/${encodeURIComponent(id)}/documents/${encodeURIComponent(type)}${forFile ? '/file' : ''}`
+
+  const setDocumentStatus = useCallback(
+    async (id, type, status, dates = {}) => {
+      const payload = await api.request(candidateDocumentPath(id, type), {
+        method: 'PATCH',
+        body: {status, ...dates},
+      })
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      return saved
+    },
+    [api, upsert],
+  )
+
+  const uploadDocumentFile = useCallback(
+    async (id, type, file) => {
+      const form = new FormData()
+      form.append('file', file)
+      const payload = await api.request(candidateDocumentPath(id, type, true), {method: 'POST', body: form})
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      return saved
+    },
+    [api, upsert],
+  )
+
+  const deleteDocumentFile = useCallback(
+    async (id, type, msg) => {
+      const payload = await api.request(candidateDocumentPath(id, type, true), {method: 'DELETE'})
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      if (msg) toast(msg)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
   const moveApp = useCallback(async () => {
     throw new Error('Applications are read-only until their API integration is complete.')
   }, [])
@@ -295,6 +334,9 @@ export function useApiDb(api, toast) {
       removeCandidatePhoto,
       uploadCandidateCv,
       removeCandidateCv,
+      setDocumentStatus,
+      uploadDocumentFile,
+      deleteDocumentFile,
       setSettings,
       saveSettingsList,
       deleteSettingsListItem,
@@ -319,6 +361,9 @@ export function useApiDb(api, toast) {
       removeCandidatePhoto,
       uploadCandidateCv,
       removeCandidateCv,
+      setDocumentStatus,
+      uploadDocumentFile,
+      deleteDocumentFile,
       setSettings,
       saveSettingsList,
       deleteSettingsListItem,
