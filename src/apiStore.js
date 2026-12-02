@@ -327,6 +327,9 @@ export function useApiDb(api, toast) {
   /** Agency-wide finance figures, computed per candidate by the server. */
   const loadFinanceSummary = useCallback(async () => resourceData(await api.get('/finance/summary')), [api])
 
+  /** Dashboard figures. Sections the role cannot open are absent server-side. */
+  const loadDashboard = useCallback(async () => resourceData(await api.get('/dashboard')), [api])
+
   /** Everything the printed receipt needs, including the agency details. */
   const loadReceipt = useCallback(
     async (id) => resourceData(await api.get(`/payments/${encodeURIComponent(id)}/receipt`)),
@@ -586,6 +589,7 @@ export function useApiDb(api, toast) {
       createPayment,
       voidPayment,
       loadFinanceSummary,
+      loadDashboard,
       loadReceipt,
       createExpense,
       updateExpense,
@@ -629,6 +633,7 @@ export function useApiDb(api, toast) {
       createPayment,
       voidPayment,
       loadFinanceSummary,
+      loadDashboard,
       loadReceipt,
       createExpense,
       updateExpense,

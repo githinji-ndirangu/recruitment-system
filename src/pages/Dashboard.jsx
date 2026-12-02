@@ -1,12 +1,17 @@
+import {useEffect,useState} from 'react'
 import {Users,Briefcase,Layers,Loader,PlaneTakeoff,Wallet} from 'lucide-react'
 import {ResponsiveContainer,AreaChart,Area,XAxis,YAxis,Tooltip,CartesianGrid,BarChart,Bar,PieChart,Pie,Cell,Legend} from 'recharts'
 import {useDB} from '../store'
-import {Stat,Card,PageHeader,Badge,Avatar,go,ReadOnlyBanner} from '../ui'
+import {Stat,Card,PageHeader,Badge,Avatar,go,Btn} from '../ui'
 import {jobStats,money,byId,fmtDate} from '../lib'
 import {STAGES} from '../data'
 const COL=['#0f766e','#0ea5e9','#f59e0b','#8b5cf6','#ef4444','#64748b']
 export default function Dashboard(){
-const {db,apiMode}=useDB(),active=db.jobs.filter(j=>['Open','In Progress'].includes(j.status))
+const {apiMode}=useDB()
+return apiMode?<ApiDashboard/>:<DemoDashboard/>}
+
+function DemoDashboard(){
+const {db}=useDB(),active=db.jobs.filter(j=>['Open','In Progress'].includes(j.status))
 const avail=active.reduce((a,j)=>a+jobStats(db,j).remaining,0)
 const proc=db.applications.filter(a=>['Employer Approved','Processing','Ready for Deployment'].includes(a.stage)).length
 const dep=db.applications.filter(a=>a.stage==='Deployed').length
@@ -17,7 +22,6 @@ const byCat=Object.entries(db.jobs.reduce((a,j)=>{a[j.category]=(a[j.category]||
 const pipe=STAGES.map(s=>({name:s.replace('Ready for Deployment','Ready').replace('Employer Approved','Approved').replace('Rejected/Withdrawn','Rejected'),Count:db.applications.filter(a=>a.stage===s).length}))
 return <>
 <PageHeader title="Dashboard" sub="Overview of your international recruitment business"/>
-{apiMode&&<ReadOnlyBanner module="Dashboard"/>}
 <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
 <Stat label="Total candidates" value={db.candidates.length} icon={Users} sub={`${db.candidates.filter(c=>c.availability==='Available').length} available`}/>
 <Stat label="Active job openings" value={active.length} icon={Briefcase} sub={`${db.jobs.length} total orders`}/>
@@ -34,3 +38,39 @@ return <>
 <Card title="Recent job openings" action={<button className="text-xs text-teal-700" onClick={()=>go('jobs')}>View all</button>}><ul className="space-y-3">{[...db.jobs].reverse().slice(0,5).map(j=>{const s=jobStats(db,j);return <li key={j.id} className="flex cursor-pointer items-center justify-between text-sm" onClick={()=>go('jobs/'+j.id)}><div><div className="font-medium">{j.title}</div><div className="text-xs text-slate-500">{j.country} · {s.remaining}/{j.vacancies} open</div></div><Badge>{j.status}</Badge></li>})}</ul></Card>
 <Card title="Recent candidates" action={<button className="text-xs text-teal-700" onClick={()=>go('candidates')}>View all</button>}><ul className="space-y-3">{[...db.candidates].sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))).slice(0,5).map(c=><li key={c.id} className="flex cursor-pointer items-center gap-3 text-sm" onClick={()=>go('candidates/'+c.id)}><Avatar name={c.name} photo={c.photo}/><div className="flex-1"><div className="font-medium">{c.name}</div><div className="text-xs text-slate-500">{c.occupation}</div></div><span className="text-xs text-slate-400">{fmtDate(c.created)}</span></li>)}</ul></Card>
 <Card title="Recent activity"><ul className="space-y-3">{db.activity.slice(0,6).map(a=><li key={a.id} className="flex gap-2 text-sm"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600"/><div><div>{a.text}</div><div className="text-xs text-slate-400">{fmtDate(a.at)}</div></div></li>)}</ul></Card></div></>}
+
+// API mode: every figure arrives already filtered for the signed-in role, so a
+// section the role cannot open is simply absent and its card is not rendered.
+function ApiDashboard(){
+const {loadDashboard}=useDB(),[data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true)
+const load=()=>{setLoading(true);setError('');loadDashboard().then(d=>setData(d)).catch(err=>setError(err?.message||'Unable to load the dashboard.')).finally(()=>setLoading(false))}
+useEffect(()=>{let active=true
+setLoading(true);setError('')
+loadDashboard().then(d=>{if(active)setData(d)}).catch(err=>{if(active)setError(err?.message||'Unable to load the dashboard.')}).finally(()=>{if(active)setLoading(false)})
+return()=>{active=false}},[loadDashboard])
+if(loading)return <><PageHeader title="Dashboard" sub="Overview of your international recruitment business"/><Card><div className="py-10 text-center text-sm text-slate-500">Loading dashboard…</div></Card></>
+if(error)return <><PageHeader title="Dashboard" sub="Overview of your international recruitment business"/><Card><div className="flex flex-wrap items-center justify-between gap-3 py-2"><span className="text-sm text-red-700">{error}</span><Btn v="outline" onClick={load}>Retry</Btn></div></Card></>
+const k=data?.kpis||{},s=data?.series||{},r=data?.recent||{}
+const cards=[
+k.candidates&&{label:'Total candidates',value:k.candidates.total,icon:Users,sub:`${k.candidates.available} available`},
+k.jobs&&{label:'Active job openings',value:k.jobs.active,icon:Briefcase,sub:`${k.jobs.total} total orders`},
+k.jobs&&{label:'Available vacancies',value:k.jobs.vacanciesRemaining,icon:Layers,sub:'Unallocated positions'},
+k.processing!==undefined&&{label:'In processing',value:k.processing,icon:Loader,sub:'Approved → ready'},
+k.deployments!==undefined&&{label:'Deployments',value:k.deployments,icon:PlaneTakeoff,sub:'Successfully placed'},
+k.collections&&{label:'Total collections',value:money(k.collections.total),icon:Wallet,sub:`${k.collections.payments} payments`},
+].filter(Boolean)
+const charts=[]
+if(s.activity)charts.push(<Card key="activity" title="Recruitment activity" className="lg:col-span-2"><div className="h-64"><ResponsiveContainer><AreaChart data={s.activity}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false}/><YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/><Tooltip/><Legend/><Area type="monotone" dataKey="Applications" stroke="#0f766e" fill="#0f766e22"/><Area type="monotone" dataKey="Registrations" stroke="#0ea5e9" fill="#0ea5e922"/></AreaChart></ResponsiveContainer></div></Card>)
+if(s.vacanciesByCategory)charts.push(<Card key="categories" title="Vacancies by category"><div className="h-64"><ResponsiveContainer><PieChart><Pie data={s.vacanciesByCategory} dataKey="value" innerRadius={50} outerRadius={80} paddingAngle={2}>{s.vacanciesByCategory.map((_,i)=><Cell key={i} fill={COL[i%6]}/>)}</Pie><Tooltip/><Legend/></PieChart></ResponsiveContainer></div></Card>)
+if(s.candidatesByCountry)charts.push(<Card key="countries" title="Candidates by preferred country"><div className="h-56"><ResponsiveContainer><BarChart data={s.candidatesByCountry}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false}/><YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/><Tooltip/><Bar dataKey="Candidates" fill="#0f766e" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div></Card>)
+if(s.pipeline)charts.push(<Card key="pipeline" title="Recruitment pipeline" className="lg:col-span-2"><div className="h-56"><ResponsiveContainer><BarChart data={s.pipeline}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} interval={0}/><YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/><Tooltip/><Bar dataKey="Count" fill="#0ea5e9" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div></Card>)
+const lists=[]
+if(r.jobs)lists.push(<Card key="jobs" title="Recent job openings" action={<button className="text-xs text-teal-700" onClick={()=>go('jobs')}>View all</button>}><ul className="space-y-3">{r.jobs.map(j=><li key={j.id} className="flex cursor-pointer items-center justify-between text-sm" onClick={()=>go('jobs/'+j.id)}><div><div className="font-medium">{j.title}</div><div className="text-xs text-slate-500">{j.country} · {j.remaining}/{j.vacancies} open</div></div><Badge>{j.status}</Badge></li>)}</ul></Card>)
+if(r.candidates)lists.push(<Card key="candidates" title="Recent candidates" action={<button className="text-xs text-teal-700" onClick={()=>go('candidates')}>View all</button>}><ul className="space-y-3">{r.candidates.map(c=><li key={c.id} className="flex cursor-pointer items-center gap-3 text-sm" onClick={()=>go('candidates/'+c.id)}><Avatar name={c.name} photo={c.photo}/><div className="flex-1"><div className="font-medium">{c.name}</div><div className="text-xs text-slate-500">{c.occupation}</div></div><span className="text-xs text-slate-400">{fmtDate(c.created)}</span></li>)}</ul></Card>)
+if(r.activity)lists.push(<Card key="activity" title="Recent activity"><ul className="space-y-3">{r.activity.map(a=><li key={a.id} className="flex gap-2 text-sm"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600"/><div><div>{a.text}</div><div className="text-xs text-slate-400">{a.actor?`${a.actor} · `:''}{fmtDate(a.at)}</div></div></li>)}{!r.activity.length&&<li className="text-sm text-slate-500">No activity recorded yet.</li>}</ul></Card>)
+return <>
+<PageHeader title="Dashboard" sub="Overview of your international recruitment business"/>
+{cards.length>0&&<div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">{cards.map(c=><Stat key={c.label} label={c.label} value={c.value} icon={c.icon} sub={c.sub}/>)}</div>}
+{charts.length>0&&<div className="mt-4 grid gap-4 lg:grid-cols-3">{charts}</div>}
+{lists.length>0&&<div className="mt-4 grid gap-4 lg:grid-cols-3">{lists}</div>}
+{!cards.length&&!charts.length&&!lists.length&&<Card><div className="py-8 text-center text-sm text-slate-500">There is nothing on the dashboard for your role yet.</div></Card>}</>}
