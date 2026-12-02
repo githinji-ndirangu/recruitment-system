@@ -4,6 +4,7 @@ import {useDB} from './store'
 import {useAuth} from './auth'
 import {useHash,go,cx,Avatar,inp,Btn,Modal,Confirm} from './ui'
 import ErrorBoundary from './components/ErrorBoundary'
+import ThemeToggle from './components/ThemeToggle'
 import {useIdleTimeout} from './hooks/useIdleTimeout'
 import Dashboard from './pages/Dashboard'
 import Jobs from './pages/Jobs'
@@ -124,6 +125,7 @@ else if(e.key==='Enter'&&showHits&&searchHits[hi]){e.preventDefault();go(searchH
 }} placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
 {showHits&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50',enabled&&i===hi&&'bg-teal-50')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500">{r[2]}</div></button>)}</div>}</div>
 <div className="ml-auto flex items-center gap-2">
+<ThemeToggle compact className="shrink-0"/>
 <div className="relative"><button onClick={()=>{setBell(!bell);setProf(false)}} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button>
 {bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Notifications<button className="text-xs font-normal text-teal-700" onClick={()=>markAllNotificationsRead?.().then(()=>setUnread(0)).catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)markNotificationRead?.(n.id).catch(()=>{});if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50',!n.read&&'bg-teal-50/50')}><div className={n.link?'text-teal-800':undefined}>{n.text}</div>{n.link&&<div className="mt-0.5 text-xs text-slate-400">View</div>}</button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500">Notifications are not available for your account.</div>}</div></div>}</div>
 <div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500">{displayRole}</div></div></button>

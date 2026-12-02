@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Eye, EyeOff, Loader2, LockKeyhole, Mail} from 'lucide-react'
 import {useAuth} from '../auth'
+import ThemeToggle from '../components/ThemeToggle'
 import {Btn, cx, inp} from '../ui'
 
 export default function Login() {
@@ -45,6 +46,9 @@ export default function Login() {
           <div>
             <div className="text-lg font-semibold tracking-tight text-slate-900">Safari Global</div>
             <div className="text-xs text-slate-500">Recruitment Management System</div>
+          </div>
+          <div className="ml-auto">
+            <ThemeToggle compact />
           </div>
         </div>
 

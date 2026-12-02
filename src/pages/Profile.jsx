@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {Camera, Check, Loader2, Mail, Phone, ShieldCheck} from 'lucide-react'
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
+import {useTheme} from '../theme'
 import PasswordForm from '../components/PasswordForm'
 import {fmtDate} from '../lib'
 import {Avatar, Badge, Btn, Card, Lbl, PageHeader, Sel, inp} from '../ui'
@@ -11,6 +12,7 @@ const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export default function Profile() {
   const {user, api, setUser} = useAuth()
+  const {preference, setTheme} = useTheme()
   const fileInput = useRef(null)
   const [name, setName] = useState(user?.name || '')
   const [phone, setPhone] = useState(user?.phone || '')
@@ -19,7 +21,6 @@ export default function Profile() {
   const [profileError, setProfileError] = useState('')
   const [profileSuccess, setProfileSuccess] = useState('')
   const [savingProfile, setSavingProfile] = useState(false)
-  const [theme, setTheme] = useState(user?.preferences?.theme || 'system')
   const [themeMessage, setThemeMessage] = useState('')
   const [savingTheme, setSavingTheme] = useState(false)
   const [passwordError, setPasswordError] = useState('')
@@ -106,19 +107,18 @@ export default function Profile() {
   }
 
   const saveTheme = async (nextTheme) => {
-    setTheme(nextTheme)
     setSavingTheme(true)
     setThemeMessage('')
 
-    try {
-      const payload = await api.patch('/profile/preferences', {theme: nextTheme})
-      setUser(resourceData(payload))
-      setThemeMessage('Preference saved. Theme switching will be wired up later.')
-    } catch (error) {
-      setThemeMessage(error?.message || 'Unable to save that preference.')
-    } finally {
-      setSavingTheme(false)
-    }
+    const result = await setTheme(nextTheme)
+    setThemeMessage(
+      result.ok
+        ? result.remote
+          ? 'Theme preference saved.'
+          : 'Theme preference saved on this device.'
+        : 'Theme applied on this device. The server could not save the preference.',
+    )
+    setSavingTheme(false)
   }
 
   const changePassword = async (payload) => {
@@ -206,13 +206,13 @@ export default function Profile() {
         <Card title="Appearance">
           <Lbl l="Theme preference">
             <Sel
-              value={theme}
+              value={preference}
               onChange={saveTheme}
               options={[['system', 'System default'], ['light', 'Light'], ['dark', 'Dark']]}
             />
           </Lbl>
           <p className="mt-3 text-xs text-slate-500">
-            The preference is stored now. Visual theme switching will be wired up in a later phase.
+            Choose a fixed theme or follow your operating system. The choice applies immediately and is saved to your account.
           </p>
           {savingTheme && <div className="mt-2 flex items-center gap-2 text-xs text-slate-500"><Loader2 size={13} className="animate-spin" />Saving…</div>}
           {themeMessage && <div className="mt-2 text-xs text-teal-700">{themeMessage}</div>}
