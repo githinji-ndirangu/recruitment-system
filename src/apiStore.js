@@ -296,6 +296,40 @@ export function useApiDb(api, toast) {
     [api, applyMove, toast],
   )
 
+  /**
+   * Deployment edits (visa, contract, flight, travel date, status) go through
+   * the server, which owns the travel-date and readiness rules and forwards
+   * status changes to the stage service. The returned bundle refreshes the
+   * application stage, the candidate availability and the job statistics at the
+   * same time, so no page has to mirror those rules locally.
+   */
+  const updateDeployment = useCallback(
+    async (id, values) => {
+      const payload = await api.patch(`/deployments/${encodeURIComponent(id)}`, values)
+      const bundle = resourceData(payload) || {}
+      applyMove(bundle)
+      toast('Deployment updated')
+      return bundle
+    },
+    [api, applyMove, toast],
+  )
+
+  const deleteDeployment = useCallback(
+    async (id, msg) => {
+      try {
+        await api.delete(`/deployments/${encodeURIComponent(id)}`)
+        replace('deployments', id)
+        if (msg) toast(msg)
+        return true
+      } catch (err) {
+        // A deployed record is refused by the server; show its reason.
+        toast(err?.message || 'Unable to delete this deployment.', 'err')
+        return false
+      }
+    },
+    [api, replace, toast],
+  )
+
   const assignApp = useCallback(
     async (candId, jobId) => {
       try {
@@ -420,6 +454,8 @@ export function useApiDb(api, toast) {
       remove,
       moveApp,
       assignApp,
+      updateDeployment,
+      deleteDeployment,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
@@ -449,6 +485,8 @@ export function useApiDb(api, toast) {
       remove,
       moveApp,
       assignApp,
+      updateDeployment,
+      deleteDeployment,
       loadMatches,
       uploadCandidatePhoto,
       removeCandidatePhoto,
