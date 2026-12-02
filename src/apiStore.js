@@ -347,6 +347,26 @@ export function useApiDb(api, toast) {
     [api],
   )
 
+  /** Per-user unread badge for the bell, polled while the tab is visible. */
+  const loadUnreadCount = useCallback(async () => {
+    const payload = resourceData(await api.get('/notifications/unread-count'))
+
+    return payload?.unread ?? 0
+  }, [api])
+
+  /** The activity feed, already filtered for the viewer, optionally per candidate. */
+  const loadActivity = useCallback(
+    async ({candidate, page} = {}) => {
+      const params = new URLSearchParams()
+      if (candidate) params.set('candidate', candidate)
+      if (page) params.set('page', String(page))
+      const query = params.toString()
+
+      return resourceData(await api.get(`/activity${query ? `?${query}` : ''}`)) || []
+    },
+    [api],
+  )
+
   /** Everything the printed receipt needs, including the agency details. */
   const loadReceipt = useCallback(
     async (id) => resourceData(await api.get(`/payments/${encodeURIComponent(id)}/receipt`)),
@@ -609,6 +629,8 @@ export function useApiDb(api, toast) {
       loadDashboard,
       loadReports,
       loadReport,
+      loadUnreadCount,
+      loadActivity,
       loadReceipt,
       createExpense,
       updateExpense,
@@ -655,6 +677,8 @@ export function useApiDb(api, toast) {
       loadDashboard,
       loadReports,
       loadReport,
+      loadUnreadCount,
+      loadActivity,
       loadReceipt,
       createExpense,
       updateExpense,
