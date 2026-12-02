@@ -127,27 +127,34 @@ export function useApiDb(api, toast) {
 
   const remove = useCallback(
     async (collection, id, msg) => {
-      if (collection === 'employers' || collection === 'brokers') {
-        await api.delete(`/${collection}/${encodeURIComponent(id)}`)
-        replace(collection, id)
-        if (msg) toast(msg)
-        return true
-      }
+      try {
+        if (collection === 'employers' || collection === 'brokers') {
+          await api.delete(`/${collection}/${encodeURIComponent(id)}`)
+          replace(collection, id)
+          if (msg) toast(msg)
+          return true
+        }
 
-      if (collection === 'settings.rules') {
-        await api.delete(`/reference/rules/${encodeURIComponent(id)}`)
-        setDb((current) => ({
-          ...current,
-          settings: {
-            ...current.settings,
-            rules: (current.settings.rules || []).filter((rule) => rule.id !== id),
-          },
-        }))
-        if (msg) toast(msg)
-        return true
-      }
+        if (collection === 'settings.rules') {
+          await api.delete(`/reference/rules/${encodeURIComponent(id)}`)
+          setDb((current) => ({
+            ...current,
+            settings: {
+              ...current.settings,
+              rules: (current.settings.rules || []).filter((rule) => rule.id !== id),
+            },
+          }))
+          if (msg) toast(msg)
+          return true
+        }
 
-      throw new Error(`Module "${collection}" is read-only until its API integration is complete.`)
+        throw new Error(`Module "${collection}" is read-only until its API integration is complete.`)
+      } catch (error) {
+        // Deletion refusals (409) and permission errors must reach the user;
+        // the confirmation dialog closes immediately after calling this.
+        toast(error?.message || 'Unable to delete this record.', 'err')
+        return false
+      }
     },
     [api, replace, toast],
   )

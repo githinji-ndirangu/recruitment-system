@@ -52,7 +52,7 @@ function NameList({config}) {
     if(!removing)return
     try{
       await api.delete(`/reference/${config.path}/${encodeURIComponent(removing)}`)
-      setRows(list=>list.filter(row=>row!==removing))
+      setRows(list=>list.filter(row=>row.name!==removing))
     }catch(err){
       setError(err?.message||'Unable to delete.')
     }finally{setRemoving(null)}
@@ -61,7 +61,7 @@ function NameList({config}) {
   return <Card title={config.label}>
     {error&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
     {editable&&<div className="mb-3 flex gap-2"><input className={inp} value={name} onChange={event=>setName(event.target.value)} onKeyDown={event=>event.key==='Enter'&&add()} placeholder={`Add ${config.label.toLowerCase()}`}/><Btn icon={Plus} onClick={add} disabled={saving}>{saving?'Saving…':'Add'}</Btn></div>}
-    {loading?<div className="py-6 text-center text-sm text-slate-500">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200">{rows.map(item=><li key={item} className="flex items-center justify-between px-3 py-2 text-sm">{item}{editable&&<Btn v="ghost" icon={Trash2} onClick={()=>setRemoving(item)}/>}</li>)}</ul>}
+    {loading?<div className="py-6 text-center text-sm text-slate-500">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200">{rows.map(item=><li key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">{item.name}{editable&&<Btn v="ghost" icon={Trash2} onClick={()=>setRemoving(item.name)}/>}</li>)}</ul>}
     {removing&&<Confirm msg={`Delete ${removing}? This is refused if the value is in use.`} onClose={()=>setRemoving(null)} onYes={remove}/>}
   </Card>
 }
