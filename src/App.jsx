@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {LayoutDashboard,Briefcase,Building2,Users,GitMerge,Plane,FileText,Share2,Wallet,Receipt,BarChart3,ShieldCheck,Settings as SetI,Search,Bell,ChevronsLeft,ChevronsRight,Menu,RotateCcw,LogOut,UserRound} from 'lucide-react'
 import {useDB} from './store'
 import {useAuth} from './auth'
@@ -48,9 +48,14 @@ return <ErrorBoundary><Workspace effectivePage={effectivePage} page={page} id={i
 function Workspace({effectivePage,page,id,Page,col,setCol,mob,setMob,q,setQ,bell,setBell,prof,setProf,resetOpen,setResetOpen,searchHits,setSearchHits,visibleNav,activeKey,displayName,displayRole,enabled,can,logout,warning,stay}){
 const dbStore=useDB()
 const store=dbStore || {}
-const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead,loadUnreadCount}=store
+const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead,loadUnreadCount,loadSearch}=store
 const notifications=db?.notifications||[]
 const [unread,setUnread]=useState(0)
+const [hi,setHi]=useState(0),[searchOpen,setSearchOpen]=useState(false)
+const searchBox=useRef(null)
+// Demo mode keeps its always-visible dropdown; API mode closes on Escape or a
+// click elsewhere, so it only shows while the box has focus.
+const showHits=enabled?searchOpen&&searchHits.length>0:searchHits.length>0
 const notificationsSupported=!enabled||(db?.meta?.modules?.dashboard??true)
 useEffect(()=>{if(db?.notifications)setUnread(db.notifications.filter(n=>!n.read).length)},[db?.notifications])
 // The badge is polled every minute in API mode and only while the tab is
@@ -64,17 +69,41 @@ useEffect(()=>{
   document.addEventListener('visibilitychange',tick)
   return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',tick)}
 },[enabled,notificationsSupported,loadUnreadCount])
+// Outside a click on the search box closes its dropdown, so a stray click on
+// the page never leaves results floating over the header.
 useEffect(()=>{
-  const term=q.trim().toLowerCase()
-  if(term.length<2){setSearchHits([]);return}
+  if(!enabled)return
+  const close=e=>{if(searchBox.current&&!searchBox.current.contains(e.target))setSearchOpen(false)}
+  document.addEventListener('mousedown',close)
+  return()=>document.removeEventListener('mousedown',close)
+},[enabled])
+useEffect(()=>{
+  const term=q.trim()
+  if(term.length<2){setSearchHits([]);setHi(0);return}
+  // API mode asks the server after a pause so typing a name sends one request,
+  // not one per keystroke. Only categories this user may open come back.
+  if(enabled){
+    if(!loadSearch)return
+    let alive=true
+    const timer=window.setTimeout(()=>{
+      const toHits=prefix=>rows=>(rows||[]).map(r=>[r.route,r.label,r.detail?prefix+' · '+r.detail:prefix])
+      loadSearch(term).then(r=>{
+        if(!alive)return
+        setSearchHits([...toHits('Candidate')(r.candidates),...toHits('Job')(r.jobs),...toHits('Employer')(r.employers)])
+        setHi(0);setSearchOpen(true)
+      }).catch(()=>{if(alive)setSearchHits([])})
+    },300)
+    return()=>{alive=false;window.clearTimeout(timer)}
+  }
+  const term2=term.toLowerCase()
   const canSee=(collection)=>!enabled||(db?.meta?.modules?.[collection]??true)
   const hits=[
-    ...(canSee('candidates')?(db?.candidates||[]).filter(c=>(c.name+c.phone+c.id+c.idNo).toLowerCase().includes(term)).slice(0,4).map(c=>['candidates/'+c.id,c.name,'Candidate · '+c.occupation]):[]),
-    ...(canSee('job_opportunities')?(db?.jobs||[]).filter(j=>j.title.toLowerCase().includes(term)).slice(0,3).map(j=>['jobs/'+j.id,j.title,'Job · '+j.country]):[]),
-    ...(canSee('employers')?(db?.employers||[]).filter(e=>e.name.toLowerCase().includes(term)).slice(0,3).map(e=>['employers/'+e.id,e.name,'Employer · '+e.country]):[]),
+    ...(canSee('candidates')?(db?.candidates||[]).filter(c=>(c.name+c.phone+c.id+c.idNo).toLowerCase().includes(term2)).slice(0,4).map(c=>['candidates/'+c.id,c.name,'Candidate · '+c.occupation]):[]),
+    ...(canSee('job_opportunities')?(db?.jobs||[]).filter(j=>j.title.toLowerCase().includes(term2)).slice(0,3).map(j=>['jobs/'+j.id,j.title,'Job · '+j.country]):[]),
+    ...(canSee('employers')?(db?.employers||[]).filter(e=>e.name.toLowerCase().includes(term2)).slice(0,3).map(e=>['employers/'+e.id,e.name,'Employer · '+e.country]):[]),
   ]
   setSearchHits(hits)
-},[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled])
+},[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled,loadSearch])
 if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
 const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white',col?'w-16':'w-64')}>
 <div className="flex h-14 items-center gap-2 border-b border-slate-100 px-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">S</span>{!col&&<div className="leading-tight"><div className="text-sm font-semibold">Safari Global</div><div className="text-[11px] text-slate-500">Recruitment Mgmt</div></div>}</div>
@@ -86,8 +115,14 @@ return <div className="flex h-screen">
 <div className="flex min-w-0 flex-1 flex-col">
 <header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4">
 <button className="lg:hidden" onClick={()=>setMob(true)}><Menu size={20}/></button>
-<div className="relative w-full max-w-md"><Search size={15} className="absolute left-3 top-2.5 text-slate-400"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
-{searchHits.length>0&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">{searchHits.map(r=><button key={r[0]} onClick={()=>{go(r[0]);setQ('')}} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50"><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500">{r[2]}</div></button>)}</div>}</div>
+<div className="relative w-full max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>{if(enabled)setSearchOpen(true)}} onKeyDown={e=>{
+if(!enabled)return
+if(e.key==='Escape'){setSearchOpen(false);setQ('')}
+else if(e.key==='ArrowDown'&&showHits){e.preventDefault();setHi(i=>(i+1)%searchHits.length)}
+else if(e.key==='ArrowUp'&&showHits){e.preventDefault();setHi(i=>(i-1+searchHits.length)%searchHits.length)}
+else if(e.key==='Enter'&&showHits&&searchHits[hi]){e.preventDefault();go(searchHits[hi][0]);setQ('');setSearchOpen(false)}
+}} placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
+{showHits&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50',enabled&&i===hi&&'bg-teal-50')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500">{r[2]}</div></button>)}</div>}</div>
 <div className="ml-auto flex items-center gap-2">
 <div className="relative"><button onClick={()=>{setBell(!bell);setProf(false)}} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button>
 {bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Notifications<button className="text-xs font-normal text-teal-700" onClick={()=>markAllNotificationsRead?.().then(()=>setUnread(0)).catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)markNotificationRead?.(n.id).catch(()=>{});if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50',!n.read&&'bg-teal-50/50')}><div className={n.link?'text-teal-800':undefined}>{n.text}</div>{n.link&&<div className="mt-0.5 text-xs text-slate-400">View</div>}</button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500">Notifications are not available for your account.</div>}</div></div>}</div>

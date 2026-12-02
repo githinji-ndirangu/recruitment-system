@@ -367,6 +367,12 @@ export function useApiDb(api, toast) {
     [api],
   )
 
+  /** Header type-ahead. Categories the viewer cannot open come back absent. */
+  const loadSearch = useCallback(
+    async (term) => resourceData(await api.get(`/search?q=${encodeURIComponent(term)}`)) || {},
+    [api],
+  )
+
   /** Everything the printed receipt needs, including the agency details. */
   const loadReceipt = useCallback(
     async (id) => resourceData(await api.get(`/payments/${encodeURIComponent(id)}/receipt`)),
@@ -631,6 +637,7 @@ export function useApiDb(api, toast) {
       loadReport,
       loadUnreadCount,
       loadActivity,
+      loadSearch,
       loadReceipt,
       createExpense,
       updateExpense,
@@ -679,6 +686,7 @@ export function useApiDb(api, toast) {
       loadReport,
       loadUnreadCount,
       loadActivity,
+      loadSearch,
       loadReceipt,
       createExpense,
       updateExpense,
