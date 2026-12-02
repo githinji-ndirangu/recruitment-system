@@ -36,6 +36,7 @@ const WRITABLE = {
   employers: '/employers',
   brokers: '/brokers',
   jobs: '/jobs',
+  candidates: '/candidates',
 }
 
 /**
@@ -169,6 +170,41 @@ export function useApiDb(api, toast) {
     [api, replace, toast],
   )
 
+  /**
+   * Candidate photo and CV live on the private disk, so they are sent as
+   * multipart and read back through the authenticated blob client.
+   */
+  const sendCandidateFile = useCallback(
+    async (id, kind, file) => {
+      const form = new FormData()
+      form.append(kind, file)
+      const payload = await api.request(`/candidates/${encodeURIComponent(id)}/${kind}`, {
+        method: 'POST',
+        body: form,
+      })
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      return saved
+    },
+    [api, upsert],
+  )
+
+  const clearCandidateFile = useCallback(
+    async (id, kind, msg) => {
+      const payload = await api.request(`/candidates/${encodeURIComponent(id)}/${kind}`, {method: 'DELETE'})
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      if (msg) toast(msg)
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
+  const uploadCandidatePhoto = useCallback((id, file) => sendCandidateFile(id, 'photo', file), [sendCandidateFile])
+  const removeCandidatePhoto = useCallback((id, msg) => clearCandidateFile(id, 'photo', msg), [clearCandidateFile])
+  const uploadCandidateCv = useCallback((id, file) => sendCandidateFile(id, 'cv', file), [sendCandidateFile])
+  const removeCandidateCv = useCallback((id, msg) => clearCandidateFile(id, 'cv', msg), [clearCandidateFile])
+
   const moveApp = useCallback(async () => {
     throw new Error('Applications are read-only until their API integration is complete.')
   }, [])
@@ -255,6 +291,10 @@ export function useApiDb(api, toast) {
       save,
       remove,
       moveApp,
+      uploadCandidatePhoto,
+      removeCandidatePhoto,
+      uploadCandidateCv,
+      removeCandidateCv,
       setSettings,
       saveSettingsList,
       deleteSettingsListItem,
@@ -275,6 +315,10 @@ export function useApiDb(api, toast) {
       save,
       remove,
       moveApp,
+      uploadCandidatePhoto,
+      removeCandidatePhoto,
+      uploadCandidateCv,
+      removeCandidateCv,
       setSettings,
       saveSettingsList,
       deleteSettingsListItem,

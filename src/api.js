@@ -112,20 +112,39 @@ export function createApiClient(onUnauthorized = () => {}) {
     return contentType.includes('application/json') ? response.json() : response.text()
   }
 
-  async function getBlob(path) {
+  async function getBlob(path, accept = 'image/*') {
     const response = await fetch(`${BASE}${apiPath(path)}`, {
       credentials: 'include',
-      headers: {Accept: 'image/*'},
+      headers: {Accept: accept},
     })
 
     if (!response.ok) {
       if ([401, 419].includes(response.status)) {
         onUnauthorized('Your session expired. Please sign in again.')
       }
-      throw new ApiError(response.status, 'Unable to load the image.')
+      throw new ApiError(response.status, 'Unable to load the file.')
     }
 
     return response.blob()
+  }
+
+  /**
+   * Fetches a private file through the session and hands it to the browser as
+   * a download. Files are never publicly served, so a plain href cannot be
+   * used for them.
+   */
+  async function download(path, filename = 'download') {
+    const blob = await getBlob(path, '*/*')
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+
+    anchor.href = url
+    anchor.download = filename
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   return {
@@ -137,6 +156,7 @@ export function createApiClient(onUnauthorized = () => {}) {
     delete: (path, options) => request(path, {...options, method: 'DELETE'}),
     refreshCsrf,
     getBlob,
+    download,
     async login(email, password) {
       await refreshCsrf()
       const payload = await request('/api/login', {
