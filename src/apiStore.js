@@ -330,6 +330,23 @@ export function useApiDb(api, toast) {
   /** Dashboard figures. Sections the role cannot open are absent server-side. */
   const loadDashboard = useCallback(async () => resourceData(await api.get('/dashboard')), [api])
 
+  /** The reports this role may open, as advertised by the server. */
+  const loadReports = useCallback(async () => resourceData(await api.get('/reports')) || [], [api])
+
+  /** One report's rows plus the series keys its chart uses. */
+  const loadReport = useCallback(
+    async (key, filters = {}) => {
+      const params = new URLSearchParams()
+      Object.entries(filters).forEach(([name, value]) => {
+        if (value !== undefined && value !== null && String(value) !== '') params.set(name, value)
+      })
+      const query = params.toString()
+
+      return resourceData(await api.get(`/reports/${encodeURIComponent(key)}${query ? `?${query}` : ''}`))
+    },
+    [api],
+  )
+
   /** Everything the printed receipt needs, including the agency details. */
   const loadReceipt = useCallback(
     async (id) => resourceData(await api.get(`/payments/${encodeURIComponent(id)}/receipt`)),
@@ -590,6 +607,8 @@ export function useApiDb(api, toast) {
       voidPayment,
       loadFinanceSummary,
       loadDashboard,
+      loadReports,
+      loadReport,
       loadReceipt,
       createExpense,
       updateExpense,
@@ -634,6 +653,8 @@ export function useApiDb(api, toast) {
       voidPayment,
       loadFinanceSummary,
       loadDashboard,
+      loadReports,
+      loadReport,
       loadReceipt,
       createExpense,
       updateExpense,

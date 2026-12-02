@@ -1,9 +1,11 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
+import {Download} from 'lucide-react'
 import {ResponsiveContainer,BarChart,Bar,XAxis,YAxis,Tooltip,CartesianGrid,Legend} from 'recharts'
 import {useDB} from '../store'
-import {Card,PageHeader,Sel,Table,cx,ReadOnlyBanner} from '../ui'
-import {jobStats,readiness,paidBy,byId} from '../lib'
+import {Card,PageHeader,Sel,Table,cx,Btn,inp} from '../ui'
+import {jobStats,readiness,paidBy,byId,money} from '../lib'
 import {STAGES} from '../data'
+import {downloadCsv,csvFilename} from '../csv'
 const grp=(list,key,f)=>Object.values(list.reduce((a,x)=>{const k=key(x);a[k]=a[k]||{name:k};f(a[k],x);return a},{}))
 const R={
 'Vacancies by country':(db,jobs)=>({keys:['Total','Remaining'],data:grp(jobs,j=>j.country,(o,j)=>{o.Total=(o.Total||0)+j.vacancies;o.Remaining=(o.Remaining||0)+jobStats(db,j).remaining})}),
@@ -18,10 +20,44 @@ const R={
 'Broker commissions':db=>({keys:['Earned','Paid','Outstanding'],data:db.brokers.map(b=>{const c=db.commissions.filter(x=>x.brokerId===b.id),e=c.reduce((a,x)=>a+x.amount,0),p=c.reduce((a,x)=>a+x.paid,0);return{name:b.name,Earned:e,Paid:p,Outstanding:e-p}})}),
 'Recruitment profitability':(db,jobs)=>({keys:['Revenue','Expenses','Commissions','Profit'],data:jobs.map(j=>{const r=db.payments.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.amount,0),e=db.expenses.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.amount,0),c=db.commissions.filter(x=>x.jobId===j.id).reduce((a,x)=>a+x.paid,0);return{name:j.title,Revenue:r,Expenses:e,Commissions:c,Profit:r-e-c}})})}
 const COL=['#0f766e','#0ea5e9','#f59e0b','#8b5cf6']
-export default function Reports(){const {db,apiMode}=useDB(),[rep,setRep]=useState('Vacancies by country'),[co,setCo]=useState(''),[ca,setCa]=useState('')
+const csvRows=(data,keys,extra)=>data.map(d=>[d.name,...keys.map(k=>d[k]),...extra.map(k=>d[k])])
+const csvExport=(name,keys,extra,data)=>downloadCsv(csvFilename(name),['Name',...keys,...extra],csvRows(data,keys,extra))
+export default function Reports(){const {apiMode}=useDB()
+return apiMode?<ApiReports/>:<DemoReports/>}
+
+function DemoReports(){const {db}=useDB(),[rep,setRep]=useState('Vacancies by country'),[co,setCo]=useState(''),[ca,setCa]=useState('')
 const jobs=db.jobs.filter(j=>(!co||j.country===co)&&(!ca||j.category===ca)),{keys,data,extra=[]}=R[rep](db,jobs)
 return <><PageHeader title="Reports & Analytics" sub="Operational and financial insight"><Sel className="!w-40" all="All countries" value={co} onChange={setCo} options={db.settings.countries}/><Sel className="!w-40" all="All categories" value={ca} onChange={setCa} options={db.settings.categories}/></PageHeader>
-{apiMode&&<ReadOnlyBanner module="Reports & Analytics"/>}
 <div className="grid gap-4 lg:grid-cols-[230px_1fr]"><Card pad={false} className="h-fit"><ul className="p-1.5">{Object.keys(R).map(k=><li key={k}><button onClick={()=>setRep(k)} className={cx('w-full rounded-lg px-3 py-2 text-left text-sm',rep===k?'bg-teal-50 font-medium text-teal-800':'text-slate-600 hover:bg-slate-50')}>{k}</button></li>)}</ul></Card>
 <div className="space-y-4 min-w-0"><Card title={rep}><div className="h-72"><ResponsiveContainer><BarChart data={data}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={data.length>6?-20:0} height={data.length>6?70:30} textAnchor={data.length>6?'end':'middle'}/><YAxis fontSize={12} tickLine={false} axisLine={false}/><Tooltip/><Legend/>{keys.map((k,i)=><Bar key={k} dataKey={k} fill={COL[i%4]} radius={[3,3,0,0]}/>)}</BarChart></ResponsiveContainer></div></Card>
-<Card pad={false}><Table rows={data.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>typeof d[k]==='number'?d[k].toLocaleString():d[k]})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></div></div></>}
+<Card pad={false}><div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><h3 className="text-sm font-semibold text-slate-900">{rep}</h3><Btn v="outline" icon={Download} onClick={()=>csvExport(rep,keys,extra,data)}>Download CSV</Btn></div>
+<Table rows={data.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>typeof d[k]==='number'?d[k].toLocaleString():d[k]})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></div></div></>}
+
+// API mode: the report list, the rows and the series keys all come from the
+// server, which also decides which reports this role may open.
+function ApiReports(){
+const {db,loadReports,loadReport}=useDB(),[list,setList]=useState([]),[listError,setListError]=useState(''),[key,setKey]=useState('')
+const [co,setCo]=useState(''),[ca,setCa]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState('')
+const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[attempt,setAttempt]=useState(0)
+useEffect(()=>{let active=true
+loadReports().then(rows=>{if(!active)return;setList(rows||[]);setListError('');setKey(current=>current||rows?.[0]?.key||'')})
+.catch(err=>{if(active)setListError(err?.message||'Unable to load the report list.')})
+return()=>{active=false}},[loadReports])
+useEffect(()=>{if(!key)return
+let active=true
+setLoading(true);setError('')
+loadReport(key,{country:co,category:ca,from,to}).then(d=>{if(active)setData(d)})
+.catch(err=>{if(active)setError(err?.message||'Unable to load this report.')})
+.finally(()=>{if(active)setLoading(false)})
+return()=>{active=false}},[key,co,ca,from,to,attempt,loadReport])
+const keys=data?.columns||[],extra=data?.extra||[],rows=data?.rows||[]
+const fmt=v=>data?.money?money(v):(typeof v==='number'?v.toLocaleString():v)
+return <><PageHeader title="Reports & Analytics" sub="Operational and financial insight"><Sel className="!w-40" all="All countries" value={co} onChange={setCo} options={db.settings.countries}/><Sel className="!w-40" all="All categories" value={ca} onChange={setCa} options={db.settings.categories}/><input aria-label="From date" type="date" className={cx(inp,'!w-40')} value={from} onChange={e=>setFrom(e.target.value)}/><input aria-label="To date" type="date" className={cx(inp,'!w-40')} value={to} onChange={e=>setTo(e.target.value)}/></PageHeader>
+<p className="mb-4 text-xs text-slate-500">Date filters narrow the reports built from dated records: pipeline, deployments, collections, expenses, broker commissions and profitability.</p>
+<div className="grid gap-4 lg:grid-cols-[230px_1fr]"><Card pad={false} className="h-fit">{listError?<div className="p-4 text-sm text-red-700">{listError}</div>:<ul className="p-1.5">{list.map(r=><li key={r.key}><button onClick={()=>setKey(r.key)} className={cx('w-full rounded-lg px-3 py-2 text-left text-sm',key===r.key?'bg-teal-50 font-medium text-teal-800':'text-slate-600 hover:bg-slate-50')}>{r.name}</button></li>)}{!list.length&&<li className="px-3 py-4 text-sm text-slate-500">No reports available for your role.</li>}</ul>}</Card>
+<div className="space-y-4 min-w-0">{loading?<Card><div className="py-16 text-center text-sm text-slate-500">Loading report…</div></Card>
+:error?<Card><div className="flex flex-wrap items-center justify-between gap-3 py-2"><span className="text-sm text-red-700">{error}</span><Btn v="outline" onClick={()=>setAttempt(n=>n+1)}>Retry</Btn></div></Card>
+:<><Card title={data?.name||'Report'}><div className="h-72">{rows.length?<ResponsiveContainer><BarChart data={rows}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0"/><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} interval={0} angle={rows.length>6?-20:0} height={rows.length>6?70:30} textAnchor={rows.length>6?'end':'middle'}/><YAxis fontSize={12} tickLine={false} axisLine={false}/><Tooltip/><Legend/>{keys.map((k,i)=><Bar key={k} dataKey={k} fill={COL[i%4]} radius={[3,3,0,0]}/>)}</BarChart></ResponsiveContainer>:<div className="flex h-full items-center justify-center text-sm text-slate-500">No data for the selected filters</div>}</div>
+{data?.notes&&<p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">{data.notes}</p>}</Card>
+<Card pad={false}><div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5"><h3 className="text-sm font-semibold text-slate-900">{data?.name||'Report'}</h3><Btn v="outline" icon={Download} onClick={()=>csvExport(data?.name||'report',keys,extra,rows)}>Download CSV</Btn></div>
+<Table rows={rows.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>fmt(d[k])})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></>}</div></div></>}
