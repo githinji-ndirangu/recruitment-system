@@ -1,4 +1,10 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 body{@apply bg-slate-50 text-slate-800 antialiased}
-html.dark body{background-color:#020617}
+html.dark body{background-color:#020617;color:#f1f5f9}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+html.dark ::-webkit-scrollbar-thumb{background:#334155}
+html.dark ::-webkit-scrollbar-track{background:#0f172a}
+html.dark ::-webkit-scrollbar-corner{background:#0f172a}
+@media (prefers-reduced-motion: reduce){
+  *,::before,::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+}
