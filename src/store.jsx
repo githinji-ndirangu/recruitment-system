@@ -33,6 +33,8 @@ return save('applications',{candId,jobId,stage:'Matched',date:new Date().toISOSt
 const reset=()=>{localStorage.removeItem(KEY);setDb(seed());toast('Demo data reset')}
 const markAllNotificationsRead=()=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:true}))}))
 const markNotificationRead=id=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:n.id===id?true:n.read}))}))
-const saveSettingsList=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:[...(d.settings[key]||[]),name]}}))
-const deleteSettingsListItem=(key,name)=>setDb(d=>({...d,settings:{...d.settings,[key]:(d.settings[key]||[]).filter(x=>x!==name)}}))
-return <DBContext.Provider value={{db,save,remove,moveApp,assignApp,setSettings,saveSettingsList,deleteSettingsListItem,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}
+// Demo mirror of a deployment reaching Deployed: the page no longer touches
+// setDb itself, and the API mode gets the same effect from the stage service.
+const applyDeploymentStatus=(appId,candId,status)=>{if(status!=='Deployed')return
+setDb(d=>({...d,applications:d.applications.map(a=>a.id===appId?{...a,stage:'Deployed'}:a),candidates:d.candidates.map(c=>c.id===candId?{...c,availability:'Placed'}:c)}))}
+return <DBContext.Provider value={{db,save,remove,moveApp,assignApp,setSettings,applyDeploymentStatus,toast,log,notify,reset,setDb,apiMode:false,loading:false,error:'',refresh:()=>Promise.resolve(),markAllNotificationsRead,markNotificationRead}}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}

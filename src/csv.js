@@ -6,7 +6,7 @@
 
 const RISKY = /^[=+\-@\t\r]/
 
-export function csvCell(value) {
+function csvCell(value) {
   if (value === null || value === undefined) return '""'
 
   const isNumber = typeof value === 'number' && Number.isFinite(value)

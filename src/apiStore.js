@@ -143,7 +143,9 @@ export function useApiDb(api, toast) {
         return saved
       }
 
-      throw new Error(`Module "${collection}" is read-only until its API integration is complete.`)
+      // No page writes this collection through save() in API mode; each one
+      // has its own store method. Reaching here means a caller was missed.
+      throw new Error(`save("${collection}") is not routed to the API. Add a store method for this collection instead of calling save() with it.`)
     },
     [api, toast, upsert],
   )
@@ -171,12 +173,11 @@ export function useApiDb(api, toast) {
           return true
         }
 
-        throw new Error(`Module "${collection}" is read-only until its API integration is complete.`)
+        throw new Error(`remove("${collection}") is not routed to the API. Add a store method for this collection instead of calling remove() with it.`)
       } catch (error) {
-        // Deletion refusals (409) and permission errors must reach the user;
-        // the confirmation dialog closes immediately after calling this.
-        toast(error?.message || 'Unable to delete this record.', 'err')
-        return false
+        // A 409 or a permission error is re-thrown so the confirmation dialog
+        // can show the server's sentence while staying open.
+        throw error instanceof Error ? error : new Error('Unable to delete this record.')
       }
     },
     [api, replace, toast],
@@ -577,7 +578,7 @@ export function useApiDb(api, toast) {
       return updated
     }
 
-    throw new Error('That settings change is not available through the API yet.')
+    throw new Error(`setSettings(${Object.keys(patch || {}).join(', ') || 'empty patch'}) has no API route. Only a role permission sync is supported; change everything else through its own page.`)
   }, [api])
 
   const notify = useCallback(async (text) => toast(text), [toast])
@@ -602,34 +603,6 @@ export function useApiDb(api, toast) {
       notifications: (current.notifications || []).map((notification) =>
         notification.id === id ? {...notification, read: true} : notification,
       ),
-    }))
-  }, [api])
-
-  const saveSettingsList = useCallback(
-    async (key, name) => {
-      const paths = {countries: 'countries', categories: 'categories', docTypes: 'docTypes', feeCats: 'feeCats', expenseCats: 'expenseCats'}
-      const path = paths[key]
-      if (!path) throw new Error('Unknown reference list.')
-      const body = key === 'countries' ? {name, currency_code: 'USD'} : {name}
-      const payload = await api.post(`/reference/${path}`, body)
-      const saved = resourceData(payload)
-      setDb((current) => ({
-        ...current,
-        settings: {...current.settings, [key]: [...(current.settings[key] || []), saved.name]},
-      }))
-      return saved
-    },
-    [api],
-  )
-
-  const deleteSettingsListItem = useCallback(async (key, name) => {
-    const paths = {countries: 'countries', categories: 'categories', docTypes: 'docTypes', feeCats: 'feeCats', expenseCats: 'expenseCats'}
-    const path = paths[key]
-    if (!path) throw new Error('Unknown reference list.')
-    await api.delete(`/reference/${path}/${encodeURIComponent(name)}`)
-    setDb((current) => ({
-      ...current,
-      settings: {...current.settings, [key]: (current.settings[key] || []).filter((item) => item !== name)},
     }))
   }, [api])
 
@@ -673,8 +646,6 @@ export function useApiDb(api, toast) {
       uploadDocumentFile,
       deleteDocumentFile,
       setSettings,
-      saveSettingsList,
-      deleteSettingsListItem,
       toast,
       log,
       notify,
@@ -723,8 +694,6 @@ export function useApiDb(api, toast) {
       uploadDocumentFile,
       deleteDocumentFile,
       setSettings,
-      saveSettingsList,
-      deleteSettingsListItem,
       toast,
       log,
       notify,

@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react'
 
 export const THEME_KEY = 'irms.theme'
-export const THEMES = ['light', 'dark', 'system']
+const THEMES = ['light', 'dark', 'system']
 export const DEFAULT_THEME = 'system'
 
 export const isTheme = (value) => THEMES.includes(value)

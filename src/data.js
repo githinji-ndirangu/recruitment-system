@@ -1,11 +1,11 @@
-export const COUNTRIES=['Oman','Qatar','UAE','Saudi Arabia','Kuwait','Bahrain']
+const COUNTRIES=['Oman','Qatar','UAE','Saudi Arabia','Kuwait','Bahrain']
 export const CUR={Oman:'OMR',Qatar:'QAR',UAE:'AED','Saudi Arabia':'SAR',Kuwait:'KWD',Bahrain:'BHD'}
-export const CATS=['Nursing','Security','Cleaning','Driving','Construction','Hospitality']
-export const DOC_TYPES=['National ID','Passport','Medical Certificate','Police Clearance','Academic Certificates','Professional Certificates','Attestation','Work Experience Letter']
+const CATS=['Nursing','Security','Cleaning','Driving','Construction','Hospitality']
+const DOC_TYPES=['National ID','Passport','Medical Certificate','Police Clearance','Academic Certificates','Professional Certificates','Attestation','Work Experience Letter']
 export const DOC_STATUS=['Missing','Uploaded','Under Review','Verified','Rejected','Expired']
 export const STAGES=['Matched','Applied','Shortlisted','Interview','Employer Approved','Processing','Ready for Deployment','Deployed','Rejected/Withdrawn']
 export const ALLOC=['Employer Approved','Processing','Ready for Deployment','Deployed']
-export const FEE_CATS=['Registration Fee','Medical Fee','Processing Fee','Visa Fee','Training Fee']
+const FEE_CATS=['Registration Fee','Medical Fee','Processing Fee','Visa Fee','Training Fee']
 export const EXP_CATS=['Medical','Attestation','Transport','Document Processing','Accommodation','Other']
 export const MODULES=['Dashboard','Job Opportunities','Foreign Employers','Candidates','Applications & Matching','Deployments','Documents','Brokers & Referrals','Finance & Payments','Expenses & Commissions','Reports & Analytics','Users & Permissions','Settings']
 const OCC={Nursing:'Registered Nurse',Security:'Security Guard',Cleaning:'Cleaner',Driving:'Driver',Construction:'Mason',Hospitality:'Waiter'}

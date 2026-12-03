@@ -77,5 +77,21 @@ export const Tabs=({tabs,value,onChange})=><div className="mb-4 flex gap-1 overf
 export const Avatar=({name='?',photo,size=32})=>{const src=useAuthedBlob(photo);return src?<img src={src} alt={name} style={{width:size,height:size}} className="rounded-full object-cover"/>:<span style={{width:size,height:size,fontSize:size/2.8}} className="inline-flex shrink-0 items-center justify-center rounded-full bg-teal-100 font-semibold text-teal-800 dark:bg-teal-900 dark:text-teal-200">{name.split(' ').map(x=>x[0]).slice(0,2).join('')}</span>}
 export const Progress=({value,className})=><div className={cx('h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-700',className)}><div className={cx('h-full rounded-full',value>=70?'bg-emerald-500 dark:bg-emerald-400':value>=40?'bg-amber-500 dark:bg-amber-400':'bg-red-400')} style={{width:Math.min(100,value)+'%'}}/></div>
 export const Info=({items})=><dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{items.map(([k,v])=><div key={k}><dt className="text-xs text-slate-500 dark:text-slate-400">{k}</dt><dd className="text-sm font-medium text-slate-900 dark:text-slate-100">{v||'—'}</dd></div>)}</dl>
-export const Confirm=({msg,onYes,onClose})=><Modal title="Confirm" onClose={onClose} footer={<><Btn v="outline" onClick={onClose}>Cancel</Btn><Btn className="!bg-red-600 dark:!bg-red-600 dark:hover:!bg-red-500" onClick={()=>{onYes();onClose()}}>Delete</Btn></>}><p className="text-sm text-slate-600 dark:text-slate-300">{msg}</p></Modal>
+// The action is awaited, so the dialog stays open with a busy button while the
+// request runs, shows the server's own sentence when it fails (a 409 stays
+// readable), and closes only on success. A sync action still works: awaiting a
+// plain value resolves immediately.
+export function Confirm({msg,onYes,onClose}){
+const [busy,setBusy]=useState(false),[err,setErr]=useState('')
+const run=async()=>{
+  setBusy(true);setErr('')
+  try{
+    const result=await onYes()
+    if(result===false)throw new Error('That could not be completed.')
+    onClose()
+  }catch(error){setErr(error?.message||'That could not be completed.');setBusy(false)}
+}
+return <Modal title="Confirm" onClose={busy?()=>{}:onClose} footer={<><Btn v="outline" onClick={onClose} disabled={busy}>Cancel</Btn><Btn className="!bg-red-600 dark:!bg-red-600 dark:hover:!bg-red-500" onClick={run} disabled={busy}>{busy?'Working…':'Delete'}</Btn></>}>
+{err&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{err}</div>}
+<p className="text-sm text-slate-600 dark:text-slate-300">{msg}</p></Modal>}
 export const FileBtn=({onFile,onFileObject,accept,disabled,children})=><label className={cx('inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',disabled&&'pointer-events-none opacity-50')}><Upload size={15}/>{children}<input type="file" hidden accept={accept} disabled={disabled} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;onFileObject?.(f);onFile?.(f.name)}}/></label>
