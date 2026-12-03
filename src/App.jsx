@@ -106,15 +106,15 @@ useEffect(()=>{
   setSearchHits(hits)
 },[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled,loadSearch])
 if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
-const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',col?'w-16':'w-64')}>
+const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 no-print',col?'w-16':'w-64')}>
 <div className="flex h-14 items-center gap-2 border-b border-slate-100 px-4 dark:border-slate-800"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">S</span>{!col&&<div className="leading-tight"><div className="text-sm font-semibold">Safari Global</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Recruitment Mgmt</div></div>}</div>
 <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1 px-2 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">{g}</div>}{items.map(([k,l,I])=>{const on=activeKey===k;return <a key={k} href={'#/'+k} title={l} onClick={()=>setMob(false)} className={cx('mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm',on?'bg-teal-50 font-medium text-teal-800 dark:bg-teal-950/60 dark:text-teal-200':'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800',col&&'justify-center')}><I size={17}/>{!col&&l}</a>})}</div>)}</nav>
 <button onClick={()=>setCol(!col)} className="hidden h-11 items-center justify-center gap-2 border-t border-slate-100 text-xs text-slate-500 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex">{col?<ChevronsRight size={16}/>:<><ChevronsLeft size={16}/>Collapse</>}</button></aside>
 return <div className="flex h-screen dark:bg-slate-950 dark:text-slate-100">
 <div className="hidden lg:block">{Side}</div>
-{mob&&<div className="fixed inset-0 z-40 flex bg-slate-900/40 dark:bg-slate-950/70 lg:hidden" onClick={()=>setMob(false)}><div onClick={e=>e.stopPropagation()}>{Side}</div></div>}
+{mob&&<div className="fixed inset-0 z-40 flex bg-slate-900/40 dark:bg-slate-950/70 lg:hidden no-print" onClick={()=>setMob(false)}><div onClick={e=>e.stopPropagation()}>{Side}</div></div>}
 <div className="flex min-w-0 flex-1 flex-col">
-<header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-4">
+<header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-4 no-print">
 <button className="lg:hidden" onClick={()=>setMob(true)}><Menu size={20}/></button>
 <div className="relative w-full max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>{if(enabled)setSearchOpen(true)}} onKeyDown={e=>{
 if(!enabled)return

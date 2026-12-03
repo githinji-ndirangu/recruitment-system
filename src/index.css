@@ -8,3 +8,22 @@ html.dark ::-webkit-scrollbar-corner{background:#0f172a}
 @media (prefers-reduced-motion: reduce){
   *,::before,::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
 }
+
+/* Print: always white paper and black ink, whatever the screen theme. The app
+   chrome and any control marked .no-print stay off the page. Opening a receipt
+   adds body.printing-receipt, which shows only the receipt block. */
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  html,body{background:#fff !important;color:#000 !important}
+  .no-print{display:none !important}
+  main{overflow:visible !important;padding:0 !important}
+  main *{color:#000 !important;background:transparent !important;border-color:#9ca3af !important;box-shadow:none !important}
+  main .overflow-x-auto{overflow:visible !important}
+  main table{width:100% !important}
+  main thead{display:table-header-group}
+  main tr,main img,main svg{break-inside:avoid}
+  body.printing-receipt #root *{visibility:hidden !important}
+  body.printing-receipt .print-area,body.printing-receipt .print-area *{visibility:visible !important}
+  body.printing-receipt .print-area{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;background:#fff !important;color:#000 !important;border:0 !important}
+  body.printing-receipt .print-area *{color:#000 !important;background:transparent !important;border-color:#000 !important;box-shadow:none !important}
+}
