@@ -2,7 +2,8 @@ import {useEffect,useState} from 'react'
 import {Pencil,Plus,Trash2} from 'lucide-react'
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
-import {Btn,Card,Confirm,FormModal,Table,Tooltip,inp} from '../ui'
+import {help} from '../helpText'
+import {Btn,Card,Confirm,FormModal,Table,Tooltip,HelpTip,inp} from '../ui'
 
 const LIST_MAP = {
   Countries: {key: 'countries', label: 'Countries', path: 'countries', currency: true},
@@ -88,7 +89,7 @@ function RuleList({config}) {
     {k:'value',l:'Value',t:'number',req:1},
   ]
 
-  return <Card pad={false} title="Commission rules" action={editable&&<Btn icon={Plus} onClick={()=>setForm({type:'Fixed'})}>Add rule</Btn>}>
+  return <Card pad={false} title={<span className="inline-flex items-center gap-1">Commission rules<HelpTip text={help.commissionRulesNote} label="commission rules"/></span>} action={editable&&<Btn icon={Plus} onClick={()=>setForm({type:'Fixed'})}>Add rule</Btn>}>
     {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
     <div className="border-b border-slate-100 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">These rules are not yet applied to commission calculations. Commissions currently use each broker's own terms.</div>
     <Table rows={rows} cols={[

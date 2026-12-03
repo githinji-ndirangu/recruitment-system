@@ -3,7 +3,8 @@ import {Loader2,Lock,RotateCcw} from 'lucide-react'
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
 import {useDB} from '../store'
-import {Btn,Card} from '../ui'
+import {Btn,Card,HelpTip} from '../ui'
+import {help,roleHelp} from '../helpText'
 
 const ACTION_LABELS = {view: 'View', create: 'Create', edit: 'Edit', delete: 'Delete'}
 
@@ -47,10 +48,10 @@ export default function SettingsAccess() {
 
   if(loading)return <Card><div className="flex items-center gap-2 py-8 justify-center text-sm text-slate-500 dark:text-slate-400"><Loader2 size={16} className="animate-spin"/>Loading roles…</div></Card>
 
-  return <Card pad={false} title="Module access by role">
+  return <Card pad={false} title={<span className="inline-flex items-center gap-1">Module access by role<HelpTip text={help.roleMatrix} label="module access by role"/></span>}>
     {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
     <div className="overflow-x-auto"><table className="w-full text-sm">
-      <thead><tr className="border-b bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400"><th className="px-4 py-2.5 text-left font-medium">Module</th>{roles.map(role=><th key={role.id} className="px-3 py-2.5 text-center font-medium">{role.name}</th>)}</tr></thead>
+      <thead><tr className="border-b bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400"><th className="px-4 py-2.5 text-left font-medium">Module</th>{roles.map(role=><th key={role.id} className="px-3 py-2.5 text-center font-medium"><span className="inline-flex items-center gap-1">{role.name}<HelpTip text={roleHelp[role.name]} label={role.name}/></span></th>)}</tr></thead>
       <tbody className="divide-y dark:divide-slate-800">
         {modules.map(([module,label])=><Fragment key={module}>
           <tr className="bg-slate-50/60 dark:bg-slate-800/40"><td className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" colSpan={roles.length+1}>{label}</td></tr>

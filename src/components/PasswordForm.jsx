@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Eye, EyeOff, Loader2} from 'lucide-react'
 import {Btn, Lbl, Tooltip, cx, inp} from '../ui'
+import {help} from '../helpText'
 
 export function passwordStrength(password) {
   if (!password) return 0
@@ -91,7 +92,7 @@ export default function PasswordForm({
         </Lbl>
       )}
 
-      <Lbl l="New password">
+      <Lbl l="New password" help={help.passwordRules}>
         <div className="relative">
           <input
             type={showPassword ? 'text' : 'password'}

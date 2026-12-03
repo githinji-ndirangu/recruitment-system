@@ -5,6 +5,7 @@ import {useAuth} from '../auth'
 import {useTheme} from '../theme'
 import PasswordForm from '../components/PasswordForm'
 import {fmtDate} from '../lib'
+import {help} from '../helpText'
 import {Avatar, Badge, Btn, Card, Lbl, PageHeader, Sel, Tooltip, inp} from '../ui'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
@@ -185,7 +186,7 @@ export default function Profile() {
               <Lbl l="Full name">
                 <input className={inp} value={name} onChange={(event) => setName(event.target.value)} />
               </Lbl>
-              <Lbl l="Phone">
+              <Lbl l="Phone" help={help.phoneKenyan}>
                 <input className={inp} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+254 712 345 678" />
               </Lbl>
               <Lbl l="Email" span>

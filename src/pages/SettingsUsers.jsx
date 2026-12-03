@@ -3,7 +3,8 @@ import {KeyRound, Loader2, Pencil, Plus, RefreshCw, ShieldOff, ShieldCheck, Tras
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
 import {fmtDate} from '../lib'
-import {Badge, Btn, Card, Confirm, Lbl, Modal, Sel, Table, Tooltip, inp} from '../ui'
+import {Badge, Btn, Card, Confirm, HelpTip, Lbl, Modal, Sel, Table, Tooltip, inp} from '../ui'
+import {help} from '../helpText'
 
 function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword}) {
   const [name, setName] = useState(existing?.name || '')
@@ -74,7 +75,7 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
         <Lbl l="Phone">
           <input className={inp} value={phone} onChange={(event) => setPhone(event.target.value)} />
         </Lbl>
-        <Lbl l="Role">
+        <Lbl l="Role" help={help.userRole}>
           <Sel
             value={roleId}
             onChange={setRoleId}
@@ -102,8 +103,9 @@ function TemporaryPassword({value, onClose}) {
       <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
         {value.temporary_password}
       </div>
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-3 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
         The user will be required to change this password at first sign-in.
+        <HelpTip text={help.temporaryPassword} label="temporary password"/>
       </p>
     </Modal>
   )
