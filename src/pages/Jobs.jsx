@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Plus,Pencil,Trash2,ArrowLeft,UserPlus} from 'lucide-react'
 import {useDB} from '../store'
-import {Btn,Card,PageHeader,Badge,Table,Sel,StageSelect,SearchBox,FormModal,Progress,go,Info,Stat,Confirm,Avatar} from '../ui'
+import {Btn,Card,PageHeader,Badge,Table,Sel,StageSelect,SearchBox,FormModal,Progress,go,Info,Stat,Confirm,Avatar,Tooltip} from '../ui'
 import {jobStats,byId,fmtDate,score,money} from '../lib'
 import {STAGES,CUR} from '../data'
 import {useStageMove} from '../hooks/useStageMove'
@@ -27,7 +27,7 @@ if(!j)return <Card>Job not found. <button className="text-teal-700 dark:text-tea
 const s=(apiMode&&j.stats)||jobStats(db,j),e=byId(db.employers,j.employerId),apps=db.applications.filter(a=>a.jobId===id)
 const alloc=apps.filter(a=>JOB_STAGES.includes(a.stage))
 return <><button onClick={()=>go('jobs')} className="mb-3 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"><ArrowLeft size={14}/>Job opportunities</button>
-<PageHeader title={j.title} sub={`${e?.name||j.employerName||'—'} · ${j.city}, ${j.country}`}><Badge>{j.status}</Badge><Btn v="outline" icon={UserPlus} onClick={()=>go('applications/'+id)}>Match candidates</Btn><Btn v="outline" icon={Pencil} onClick={()=>setM(1)}>Edit</Btn><Btn v="danger" icon={Trash2} aria-label="Delete job opening" onClick={()=>setD(1)}/></PageHeader>
+<PageHeader title={j.title} sub={`${e?.name||j.employerName||'—'} · ${j.city}, ${j.country}`}><Badge>{j.status}</Badge><Btn v="outline" icon={UserPlus} onClick={()=>go('applications/'+id)}>Match candidates</Btn><Btn v="outline" icon={Pencil} onClick={()=>setM(1)}>Edit</Btn><Tooltip content={help.deleteJob}><Btn v="danger" icon={Trash2} aria-label="Delete job opening" onClick={()=>setD(1)}/></Tooltip></PageHeader>
 <div className="grid grid-cols-2 gap-3 lg:grid-cols-5"><Stat label="Total vacancies" value={j.vacancies} help={help.totalVacancies}/><Stat label="Allocated" value={s.allocated} sub="Approved or beyond" help={help.allocated}/><Stat label="Remaining" value={s.remaining} help={help.vacanciesRemaining}/><Stat label="Qualified available" value={s.qualified} help={help.qualifiedAvailable}/><Stat label="Supply" value={<Badge>{s.balance}</Badge>} sub={s.diff===0?'Balanced':`${Math.abs(s.diff)} ${s.diff>0?'surplus':'shortage'}`} help={help.supplyBadge}/></div>
 <div className="mt-4 grid gap-4 lg:grid-cols-3"><Card title="Job details" className="lg:col-span-2"><Info items={[['Category',j.category],['Employer',e?.name||j.employerName],['Salary',money(j.salary,j.currency)+' / month'],['Contract',j.contract],['Deadline',fmtDate(j.deadline)],['Benefits',j.benefits],['Requirements',j.requirements],['Required documents',(j.docs||[]).join(', ')]]}/></Card>
 <Card title="Other positions with this employer"><ul className="space-y-2 text-sm">{db.jobs.filter(x=>x.employerId===j.employerId&&x.id!==id).map(x=><li key={x.id}><button className="text-teal-700 hover:underline dark:text-teal-300" onClick={()=>go('jobs/'+x.id)}>{x.title}</button> <span className="text-xs text-slate-400 dark:text-slate-500">· {x.vacancies} positions</span></li>)}{!db.jobs.some(x=>x.employerId===j.employerId&&x.id!==id)&&<li className="text-slate-400 dark:text-slate-500">None</li>}</ul></Card></div>
