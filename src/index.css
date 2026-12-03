@@ -15,8 +15,9 @@ html.dark ::-webkit-scrollbar-corner{background:#0f172a}
 @media print{
   @page{size:A4 portrait;margin:14mm}
   html,body{background:#fff !important;color:#000 !important}
+  #root{background:#fff !important}
   .no-print{display:none !important}
-  main{overflow:visible !important;padding:0 !important}
+  main{overflow:visible !important;padding:0 !important;background:#fff !important}
   main *{color:#000 !important;background:transparent !important;border-color:#9ca3af !important;box-shadow:none !important}
   main .overflow-x-auto{overflow:visible !important}
   main table{width:100% !important}

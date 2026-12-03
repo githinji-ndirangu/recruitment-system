@@ -72,7 +72,7 @@ export function chartTheme(dark) {
   if (dark) {
     return {
       series: ['#2dd4bf', '#38bdf8', '#fbbf24', '#a78bfa', '#fb7185', '#94a3b8'],
-      grid: '#1e293b',
+      grid: '#334155',
       axis: '#334155',
       ticks: '#94a3b8',
       surface: '#0f172a',
