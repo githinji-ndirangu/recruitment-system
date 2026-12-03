@@ -43,7 +43,7 @@ if(!apiMode)return save('expenses',{...values},'X',`Expense of ${money(+v.amount
 return edit?updateExpense(edit.id,values):createExpense(values)}
 const saveCommission=v=>{
 if(apiMode)return createCommission({brokerId:v.brokerId,candId:v.candId,jobId:v.jobId,amount:+v.amount||null})
-const b=byId(db.brokers,v.brokerId),cd=byId(db.candidates,v.candId);const amt=+v.amount||(b.commType==='Fixed'?b.commValue:Math.round(cd.feeAgreed*b.commValue/100))
+const b=byId(db.brokers,v.brokerId),cd=byId(db.candidates,v.candId);const amt=+v.amount||(b.commType==='Fixed'?b.commValue:Math.round((+cd?.feeAgreed||0)*b.commValue/100))
 return save('commissions',{...v,amount:amt,paid:0,status:'Pending',date:today()},'M',`Commission of ${money(amt)} recorded for ${b.name}`)}
 const approve=async x=>{try{return apiMode?await approveCommission(x.id):save('commissions',{...x,status:'Approved'},'M','Commission approved')}catch(e){toast(e?.message||'Unable to approve this commission.','err')}}
 const savePayment=async v=>{if(apiMode)return payCommission(p.id,{amount:+v.amount,date:v.date,method:v.method,ref:v.ref||null})

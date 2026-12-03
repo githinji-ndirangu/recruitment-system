@@ -217,6 +217,22 @@ export function useApiDb(api, toast) {
   const uploadCandidateCv = useCallback((id, file) => sendCandidateFile(id, 'cv', file), [sendCandidateFile])
   const removeCandidateCv = useCallback((id, msg) => clearCandidateFile(id, 'cv', msg), [clearCandidateFile])
 
+  /**
+   * The agreed fee has its own route because it is finance data: the server
+   * accepts it only from a user holding finance.edit, and the response carries
+   * the fee back only for viewers who may see it.
+   */
+  const setCandidateFee = useCallback(
+    async (id, feeAgreed) => {
+      const payload = await api.patch(`/candidates/${encodeURIComponent(id)}/fee`, {feeAgreed})
+      const saved = resourceData(payload)
+      upsert('candidates', saved)
+      toast('Agreed fee updated')
+      return saved
+    },
+    [api, toast, upsert],
+  )
+
   const candidateDocumentPath = (id, type, forFile = false) =>
     `/candidates/${encodeURIComponent(id)}/documents/${encodeURIComponent(type)}${forFile ? '/file' : ''}`
 
@@ -652,6 +668,7 @@ export function useApiDb(api, toast) {
       removeCandidatePhoto,
       uploadCandidateCv,
       removeCandidateCv,
+      setCandidateFee,
       setDocumentStatus,
       uploadDocumentFile,
       deleteDocumentFile,
@@ -701,6 +718,7 @@ export function useApiDb(api, toast) {
       removeCandidatePhoto,
       uploadCandidateCv,
       removeCandidateCv,
+      setCandidateFee,
       setDocumentStatus,
       uploadDocumentFile,
       deleteDocumentFile,
