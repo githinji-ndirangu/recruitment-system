@@ -7,6 +7,7 @@ import {jobStats,money,byId,fmtDate} from '../lib'
 import {useTheme,chartTheme} from '../theme'
 import {STAGES} from '../data'
 import {kpiHelp} from '../helpText'
+import WelcomeCard from '../components/WelcomeCard'
 export default function Dashboard(){
 const {apiMode}=useDB()
 return apiMode?<ApiDashboard/>:<DemoDashboard/>}
@@ -24,6 +25,7 @@ const byCat=Object.entries(db.jobs.reduce((a,j)=>{a[j.category]=(a[j.category]||
 const pipe=STAGES.map(s=>({name:s.replace('Ready for Deployment','Ready').replace('Employer Approved','Approved').replace('Rejected/Withdrawn','Rejected'),Count:db.applications.filter(a=>a.stage===s).length}))
 return <>
 <PageHeader title="Dashboard" sub="Overview of your international recruitment business"/>
+<WelcomeCard/>
 <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
 <Stat label="Total candidates" value={db.candidates.length} icon={Users} sub={`${db.candidates.filter(c=>c.availability==='Available').length} available`} help={kpiHelp['Total candidates']}/>
 <Stat label="Active job openings" value={active.length} icon={Briefcase} sub={`${db.jobs.length} total orders`} help={kpiHelp['Active job openings']}/>
@@ -73,6 +75,7 @@ if(r.candidates)lists.push(<Card key="candidates" title="Recent candidates" acti
 if(r.activity)lists.push(<Card key="activity" title="Recent activity"><ul className="space-y-3">{r.activity.map(a=><li key={a.id} className="flex gap-2 text-sm"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"/><div><div>{a.text}</div><div className="text-xs text-slate-400 dark:text-slate-500">{a.actor?`${a.actor} · `:''}{fmtDate(a.at)}</div></div></li>)}{!r.activity.length&&<li className="text-sm text-slate-500 dark:text-slate-400">No activity recorded yet.</li>}</ul></Card>)
 return <>
 <PageHeader title="Dashboard" sub="Overview of your international recruitment business"/>
+<WelcomeCard/>
 {cards.length>0&&<div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">{cards.map(c=><Stat key={c.label} label={c.label} value={c.value} icon={c.icon} sub={c.sub} help={c.help}/>)}</div>}
 {charts.length>0&&<div className="mt-4 grid gap-4 lg:grid-cols-3">{charts}</div>}
 {lists.length>0&&<div className="mt-4 grid gap-4 lg:grid-cols-3">{lists}</div>}
