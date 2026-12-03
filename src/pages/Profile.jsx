@@ -5,7 +5,7 @@ import {useAuth} from '../auth'
 import {useTheme} from '../theme'
 import PasswordForm from '../components/PasswordForm'
 import {fmtDate} from '../lib'
-import {Avatar, Badge, Btn, Card, Lbl, PageHeader, Sel, inp} from '../ui'
+import {Avatar, Badge, Btn, Card, Lbl, PageHeader, Sel, Tooltip, inp} from '../ui'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -149,14 +149,16 @@ export default function Profile() {
           <div className="flex flex-col items-center text-center">
             <div className="relative">
               <Avatar name={user?.name || '?'} photo={avatarPreview} size={84} />
-              <button
-                type="button"
-                onClick={() => fileInput.current?.click()}
-                className="absolute -bottom-1 -right-1 rounded-full border border-slate-200 bg-white p-1.5 text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none dark:hover:bg-slate-800"
-                aria-label="Choose profile photo"
-              >
-                <Camera size={14} />
-              </button>
+              <Tooltip content="Choose profile photo" className="absolute -bottom-1 -right-1">
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none dark:hover:bg-slate-800"
+                  aria-label="Choose profile photo"
+                >
+                  <Camera size={14} />
+                </button>
+              </Tooltip>
               <input
                 ref={fileInput}
                 type="file"

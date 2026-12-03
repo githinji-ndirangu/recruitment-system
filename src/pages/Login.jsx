@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {Eye, EyeOff, Loader2, LockKeyhole, Mail} from 'lucide-react'
 import {useAuth} from '../auth'
 import ThemeToggle from '../components/ThemeToggle'
-import {Btn, cx, inp} from '../ui'
+import {Btn, Tooltip, cx, inp} from '../ui'
 
 export default function Login() {
   const {login, sessionMessage, clearSessionMessage} = useAuth()
@@ -100,14 +100,16 @@ export default function Login() {
                   placeholder="Your password"
                   autoComplete="current-password"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                <Tooltip content={showPassword ? 'Hide password' : 'Show password'} className="absolute right-2 top-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </Tooltip>
               </div>
               {fieldErrors.password && (
                 <span className="mt-1 block text-xs text-red-600 dark:text-red-400">{fieldErrors.password}</span>

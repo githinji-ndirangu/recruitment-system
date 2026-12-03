@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Eye, EyeOff, Loader2} from 'lucide-react'
-import {Btn, Lbl, cx, inp} from '../ui'
+import {Btn, Lbl, Tooltip, cx, inp} from '../ui'
 
 export function passwordStrength(password) {
   if (!password) return 0
@@ -100,14 +100,16 @@ export default function PasswordForm({
             className={cx(inp, 'pr-10')}
             autoComplete="new-password"
           />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2 top-2 rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-            aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
-          >
-            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
+          <Tooltip content={showPassword ? 'Hide passwords' : 'Show passwords'} className="absolute right-2 top-2">
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="rounded p-1 text-slate-400 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </Tooltip>
         </div>
         <StrengthMeter password={newPassword} />
       </Lbl>

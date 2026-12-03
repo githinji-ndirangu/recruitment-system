@@ -3,7 +3,7 @@ import {KeyRound, Loader2, Pencil, Plus, RefreshCw, ShieldOff, ShieldCheck, Tras
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
 import {fmtDate} from '../lib'
-import {Badge, Btn, Card, Confirm, Lbl, Modal, Sel, Table, inp} from '../ui'
+import {Badge, Btn, Card, Confirm, Lbl, Modal, Sel, Table, Tooltip, inp} from '../ui'
 
 function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword}) {
   const [name, setName] = useState(existing?.name || '')
@@ -209,35 +209,38 @@ export default function SettingsUsers() {
               h: '',
               r: (user) => (
                 <div className="flex items-center justify-end gap-1">
-                  <Btn v="ghost" icon={Pencil} aria-label="Edit user" title="Edit user" onClick={() => setForm(user)} />
-                  <Btn v="ghost" icon={KeyRound} aria-label="Reset password" title="Reset password" onClick={() => resetPassword(user)} />
+                  <Tooltip content="Edit user"><Btn v="ghost" icon={Pencil} aria-label="Edit user" onClick={() => setForm(user)} /></Tooltip>
+                  <Tooltip content="Reset password"><Btn v="ghost" icon={KeyRound} aria-label="Reset password" onClick={() => resetPassword(user)} /></Tooltip>
                   {user.id !== currentUser?.id && (
                     <>
                       {user.status === 'Active' ? (
-                        <Btn
-                          v="ghost"
-                          icon={ShieldOff}
-                          aria-label="Suspend user"
-                          title="Suspend user"
-                          onClick={() => run(() => api.post(`/users/${user.id}/suspend`, {}))}
-                        />
+                        <Tooltip content="Suspend user">
+                          <Btn
+                            v="ghost"
+                            icon={ShieldOff}
+                            aria-label="Suspend user"
+                            onClick={() => run(() => api.post(`/users/${user.id}/suspend`, {}))}
+                          />
+                        </Tooltip>
                       ) : (
+                        <Tooltip content="Reactivate user">
+                          <Btn
+                            v="ghost"
+                            icon={ShieldCheck}
+                            aria-label="Reactivate user"
+                            onClick={() => run(() => api.post(`/users/${user.id}/reactivate`, {}))}
+                          />
+                        </Tooltip>
+                      )}
+                      <Tooltip content="Delete user">
                         <Btn
                           v="ghost"
-                          icon={ShieldCheck}
-                          aria-label="Reactivate user"
-                          title="Reactivate user"
-                          onClick={() => run(() => api.post(`/users/${user.id}/reactivate`, {}))}
+                          icon={Trash2}
+                          aria-label="Delete user"
+                          className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                          onClick={() => setConfirmDelete(user)}
                         />
-                      )}
-                      <Btn
-                        v="ghost"
-                        icon={Trash2}
-                        aria-label="Delete user"
-                        title="Delete user"
-                        className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-                        onClick={() => setConfirmDelete(user)}
-                      />
+                      </Tooltip>
                     </>
                   )}
                 </div>

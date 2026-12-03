@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {Pencil,Plus,Trash2} from 'lucide-react'
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
-import {Btn,Card,Confirm,FormModal,Table,inp} from '../ui'
+import {Btn,Card,Confirm,FormModal,Table,Tooltip,inp} from '../ui'
 
 const LIST_MAP = {
   Countries: {key: 'countries', label: 'Countries', path: 'countries', currency: true},
@@ -61,7 +61,7 @@ function NameList({config}) {
   return <Card title={config.label}>
     {error&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
     {editable&&<div className="mb-3 flex gap-2"><input className={inp} value={name} onChange={event=>setName(event.target.value)} onKeyDown={event=>event.key==='Enter'&&add()} placeholder={`Add ${config.label.toLowerCase()}`}/><Btn icon={Plus} onClick={add} disabled={saving}>{saving?'Saving…':'Add'}</Btn></div>}
-    {loading?<div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200 dark:border-slate-800">{rows.map(item=><li key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">{item.name}{editable&&<Btn v="ghost" icon={Trash2} aria-label={`Delete ${item.name}`} onClick={()=>setRemoving(item.name)}/>}</li>)}</ul>}
+    {loading?<div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200 dark:border-slate-800">{rows.map(item=><li key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">{item.name}{editable&&<Tooltip content={`Delete ${item.name}`}><Btn v="ghost" icon={Trash2} aria-label={`Delete ${item.name}`} onClick={()=>setRemoving(item.name)}/></Tooltip>}</li>)}</ul>}
     {removing&&<Confirm msg={`Delete ${removing}? This is refused if the value is in use.`} onClose={()=>setRemoving(null)} onYes={remove}/>}
   </Card>
 }
@@ -95,7 +95,7 @@ function RuleList({config}) {
       {h:'Rule',r:r=><b>{r.name}</b>},
       {h:'Type',r:r=>r.type},
       {h:'Value',r:r=>r.type==='Fixed'?'KES '+Number(r.value).toLocaleString():r.value+'%'},
-      {h:'',r:r=><div className="flex">{editable&&<><Btn v="ghost" icon={Pencil} aria-label={`Edit ${r.name}`} onClick={()=>setForm(r)}/><Btn v="ghost" icon={Trash2} aria-label={`Delete ${r.name}`} onClick={()=>setDel(r)}/></>}</div>},
+      {h:'',r:r=><div className="flex">{editable&&<><Tooltip content={`Edit ${r.name}`}><Btn v="ghost" icon={Pencil} aria-label={`Edit ${r.name}`} onClick={()=>setForm(r)}/></Tooltip><Tooltip content={`Delete ${r.name}`}><Btn v="ghost" icon={Trash2} aria-label={`Delete ${r.name}`} onClick={()=>setDel(r)}/></Tooltip></>}</div>},
     ]}/>
     {form&&<FormModal wide={false} title={form.id?'Edit commission rule':'Add commission rule'} fields={fields} initial={form} onClose={()=>setForm(null)} onSave={async value=>{
       const body={name:value.name,type:value.type,value:Number(value.value)}
