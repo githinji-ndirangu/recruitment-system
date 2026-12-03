@@ -24,15 +24,6 @@ export function storeTheme(value) {
   }
 }
 
-export const systemPrefersDark = () =>
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-color-scheme: dark)').matches
-
-/** Turns a preference into the theme that is actually painted. */
-export const resolveTheme = (preference) =>
-  preference === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : preference
-
 /**
  * Paints the resolved theme on <html> and tells the browser which native
  * controls and scrollbars to render.
