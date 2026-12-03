@@ -209,14 +209,15 @@ export default function SettingsUsers() {
               h: '',
               r: (user) => (
                 <div className="flex items-center justify-end gap-1">
-                  <Btn v="ghost" icon={Pencil} title="Edit user" onClick={() => setForm(user)} />
-                  <Btn v="ghost" icon={KeyRound} title="Reset password" onClick={() => resetPassword(user)} />
+                  <Btn v="ghost" icon={Pencil} aria-label="Edit user" title="Edit user" onClick={() => setForm(user)} />
+                  <Btn v="ghost" icon={KeyRound} aria-label="Reset password" title="Reset password" onClick={() => resetPassword(user)} />
                   {user.id !== currentUser?.id && (
                     <>
                       {user.status === 'Active' ? (
                         <Btn
                           v="ghost"
                           icon={ShieldOff}
+                          aria-label="Suspend user"
                           title="Suspend user"
                           onClick={() => run(() => api.post(`/users/${user.id}/suspend`, {}))}
                         />
@@ -224,6 +225,7 @@ export default function SettingsUsers() {
                         <Btn
                           v="ghost"
                           icon={ShieldCheck}
+                          aria-label="Reactivate user"
                           title="Reactivate user"
                           onClick={() => run(() => api.post(`/users/${user.id}/reactivate`, {}))}
                         />
@@ -231,6 +233,7 @@ export default function SettingsUsers() {
                       <Btn
                         v="ghost"
                         icon={Trash2}
+                        aria-label="Delete user"
                         title="Delete user"
                         className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                         onClick={() => setConfirmDelete(user)}

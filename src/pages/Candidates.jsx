@@ -56,7 +56,7 @@ return <><button onClick={()=>go('candidates')} className="mb-3 flex items-cente
 <div className="flex flex-wrap items-center gap-2">
 {apiMode?<><FileBtn accept="image/jpeg,image/png,image/webp" disabled={busy==='photo'} onFileObject={pickPhoto}>{busy==='photo'?'Uploading…':c.photo?'Replace photo':'Upload photo'}</FileBtn>{c.photo&&<Btn v="ghost" onClick={dropPhoto} disabled={busy==='photo'}>Remove</Btn>}</>:null}
 <Btn v="outline" icon={Pencil} onClick={()=>setM(1)}>Edit</Btn>
-{apiMode&&<Btn v="danger" icon={Trash2} onClick={()=>setDel(1)}/>}
+{apiMode&&<Btn v="danger" icon={Trash2} aria-label="Delete candidate" onClick={()=>setDel(1)}/>}
 </div></div></Card>
 <Tabs tabs={['Overview','Documents','Applications','Financial Records','Activity History']} value={tab} onChange={setTab}/>
 {tab==='Overview'&&<div className="grid gap-4 lg:grid-cols-2"><Card title="Personal & professional"><Info items={[['Gender',c.gender],['Date of birth',fmtDate(c.dob)],['National ID',c.idNo],['County',c.county],['Occupation',c.occupation],['Experience',c.experience+' years'],['Qualifications',c.qualification],['Skills',c.skills]]}/></Card><Card title="Preferences & referral"><Info items={[['Preferred countries',(c.prefCountries||[]).join(', ')],['Preferred categories',(c.prefCats||[]).join(', ')],['Availability',c.availability],['Referring broker',byId(db.brokers,c.brokerId)?.name||c.brokerName||'Direct walk-in'],['Registered',fmtDate(c.created)]]}/></Card>

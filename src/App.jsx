@@ -56,7 +56,7 @@ const [hi,setHi]=useState(0),[searchOpen,setSearchOpen]=useState(false)
 const searchBox=useRef(null)
 // Demo mode keeps its always-visible dropdown; API mode closes on Escape or a
 // click elsewhere, so it only shows while the box has focus.
-const showHits=enabled?searchOpen&&searchHits.length>0:searchHits.length>0
+const showHits=searchOpen&&searchHits.length>0
 const notificationsSupported=!enabled||(db?.meta?.modules?.dashboard??true)
 useEffect(()=>{if(db?.notifications)setUnread(db.notifications.filter(n=>!n.read).length)},[db?.notifications])
 // The badge is polled every minute in API mode and only while the tab is
@@ -73,7 +73,6 @@ useEffect(()=>{
 // Outside a click on the search box closes its dropdown, so a stray click on
 // the page never leaves results floating over the header.
 useEffect(()=>{
-  if(!enabled)return
   const close=e=>{if(searchBox.current&&!searchBox.current.contains(e.target))setSearchOpen(false)}
   document.addEventListener('mousedown',close)
   return()=>document.removeEventListener('mousedown',close)
@@ -91,7 +90,7 @@ useEffect(()=>{
       loadSearch(term).then(r=>{
         if(!alive)return
         setSearchHits([...toHits('Candidate')(r.candidates),...toHits('Job')(r.jobs),...toHits('Employer')(r.employers)])
-        setHi(0);setSearchOpen(true)
+        setHi(0)
       }).catch(()=>{if(alive)setSearchHits([])})
     },300)
     return()=>{alive=false;window.clearTimeout(timer)}
@@ -109,26 +108,25 @@ if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
 const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 no-print',col?'w-16':'w-64')}>
 <div className="flex h-14 items-center gap-2 border-b border-slate-100 px-4 dark:border-slate-800"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">S</span>{!col&&<div className="leading-tight"><div className="text-sm font-semibold">Safari Global</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Recruitment Mgmt</div></div>}</div>
 <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1 px-2 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">{g}</div>}{items.map(([k,l,I])=>{const on=activeKey===k;return <a key={k} href={'#/'+k} title={l} onClick={()=>setMob(false)} className={cx('mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm',on?'bg-teal-50 font-medium text-teal-800 dark:bg-teal-950/60 dark:text-teal-200':'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800',col&&'justify-center')}><I size={17}/>{!col&&l}</a>})}</div>)}</nav>
-<button onClick={()=>setCol(!col)} className="hidden h-11 items-center justify-center gap-2 border-t border-slate-100 text-xs text-slate-500 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex">{col?<ChevronsRight size={16}/>:<><ChevronsLeft size={16}/>Collapse</>}</button></aside>
+<button onClick={()=>setCol(!col)} aria-label={col?'Expand sidebar':'Collapse sidebar'} aria-expanded={!col} className="hidden h-11 items-center justify-center gap-2 border-t border-slate-100 text-xs text-slate-500 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex">{col?<ChevronsRight size={16}/>:<><ChevronsLeft size={16}/>Collapse</>}</button></aside>
 return <div className="flex h-screen dark:bg-slate-950 dark:text-slate-100">
 <div className="hidden lg:block">{Side}</div>
 {mob&&<div className="fixed inset-0 z-40 flex bg-slate-900/40 dark:bg-slate-950/70 lg:hidden no-print" onClick={()=>setMob(false)}><div onClick={e=>e.stopPropagation()}>{Side}</div></div>}
 <div className="flex min-w-0 flex-1 flex-col">
 <header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-4 no-print">
-<button className="lg:hidden" onClick={()=>setMob(true)}><Menu size={20}/></button>
-<div className="relative w-full max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>{if(enabled)setSearchOpen(true)}} onKeyDown={e=>{
-if(!enabled)return
+<button className="lg:hidden" aria-label="Open navigation" aria-expanded={mob} onClick={()=>setMob(true)}><Menu size={20}/></button>
+<div className="relative w-full max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>setSearchOpen(true)} onKeyDown={e=>{
 if(e.key==='Escape'){setSearchOpen(false);setQ('')}
 else if(e.key==='ArrowDown'&&showHits){e.preventDefault();setHi(i=>(i+1)%searchHits.length)}
 else if(e.key==='ArrowUp'&&showHits){e.preventDefault();setHi(i=>(i-1+searchHits.length)%searchHits.length)}
 else if(e.key==='Enter'&&showHits&&searchHits[hi]){e.preventDefault();go(searchHits[hi][0]);setQ('');setSearchOpen(false)}
-}} placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
-{showHits&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800',enabled&&i===hi&&'bg-teal-50 dark:bg-teal-950/60')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500 dark:text-slate-400">{r[2]}</div></button>)}</div>}</div>
+}} aria-label="Search candidates, jobs and employers" placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
+{showHits&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800',i===hi&&'bg-teal-50 dark:bg-teal-950/60')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500 dark:text-slate-400">{r[2]}</div></button>)}</div>}</div>
 <div className="ml-auto flex items-center gap-2">
 <ThemeToggle compact className="shrink-0"/>
-<div className="relative"><button onClick={()=>{setBell(!bell);setProf(false)}} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button>
+<div className="relative"><button onClick={()=>{setBell(!bell);setProf(false)}} aria-label={unread>0?`Notifications, ${unread} unread`:'Notifications'} aria-expanded={bell} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button>
 {bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold dark:border-slate-800">Notifications<button className="text-xs font-normal text-teal-700 dark:text-teal-300" onClick={()=>markAllNotificationsRead?.().then(()=>setUnread(0)).catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)markNotificationRead?.(n.id).catch(()=>{});if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800',!n.read&&'bg-teal-50/50 dark:bg-teal-950/40')}><div className={n.link?'text-teal-800 dark:text-teal-300':undefined}>{n.text}</div>{n.link&&<div className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">View</div>}</button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">Notifications are not available for your account.</div>}</div></div>}</div>
-<div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-slate-800"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{displayRole}</div></div></button>
+<div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} aria-label="Account menu" aria-expanded={prof} className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-slate-800"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{displayRole}</div></div></button>
 {prof&&<div className="absolute right-0 top-12 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
 {enabled?<><button onClick={()=>{go('profile');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><UserRound size={15}/>Profile</button>{(can('settings.view')||can('users.view'))&&<button onClick={()=>{go(can('users.view')?'users':'settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button>}<button onClick={()=>{setProf(false);logout()}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><LogOut size={15}/>Log out</button></>:<><button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button><button onClick={()=>{setResetOpen(true);setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><RotateCcw size={15}/>Reset demo data</button></>}
 </div>}</div></div></header>
