@@ -59,9 +59,9 @@ function NameList({config}) {
   }
 
   return <Card title={config.label}>
-    {error&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+    {error&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
     {editable&&<div className="mb-3 flex gap-2"><input className={inp} value={name} onChange={event=>setName(event.target.value)} onKeyDown={event=>event.key==='Enter'&&add()} placeholder={`Add ${config.label.toLowerCase()}`}/><Btn icon={Plus} onClick={add} disabled={saving}>{saving?'Saving…':'Add'}</Btn></div>}
-    {loading?<div className="py-6 text-center text-sm text-slate-500">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200">{rows.map(item=><li key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">{item.name}{editable&&<Btn v="ghost" icon={Trash2} onClick={()=>setRemoving(item.name)}/>}</li>)}</ul>}
+    {loading?<div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>:<ul className="divide-y rounded-lg border border-slate-200 dark:border-slate-800">{rows.map(item=><li key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">{item.name}{editable&&<Btn v="ghost" icon={Trash2} onClick={()=>setRemoving(item.name)}/>}</li>)}</ul>}
     {removing&&<Confirm msg={`Delete ${removing}? This is refused if the value is in use.`} onClose={()=>setRemoving(null)} onYes={remove}/>}
   </Card>
 }
@@ -89,8 +89,8 @@ function RuleList({config}) {
   ]
 
   return <Card pad={false} title="Commission rules" action={editable&&<Btn icon={Plus} onClick={()=>setForm({type:'Fixed'})}>Add rule</Btn>}>
-    {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
-    <div className="border-b border-slate-100 px-4 py-3 text-sm text-slate-600">These rules are not yet applied to commission calculations. Commissions currently use each broker's own terms.</div>
+    {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
+    <div className="border-b border-slate-100 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">These rules are not yet applied to commission calculations. Commissions currently use each broker's own terms.</div>
     <Table rows={rows} cols={[
       {h:'Rule',r:r=><b>{r.name}</b>},
       {h:'Type',r:r=>r.type},

@@ -61,7 +61,7 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
     >
       <div className="space-y-4">
         {!existing && (
-          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
+          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
             A temporary password will be generated and shown once after creation.
           </div>
         )}
@@ -81,7 +81,7 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
             options={roles.map((role) => [role.id, role.name])}
           />
         </Lbl>
-        {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
       </div>
     </Modal>
   )
@@ -96,13 +96,13 @@ function TemporaryPassword({value, onClose}) {
       onClose={onClose}
       footer={<Btn onClick={onClose}>Done</Btn>}
     >
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-slate-600 dark:text-slate-300">
         Password for <b>{value.email}</b>. This is shown once; share it securely.
       </p>
-      <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900">
+      <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
         {value.temporary_password}
       </div>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
         The user will be required to change this password at first sign-in.
       </p>
     </Modal>
@@ -183,9 +183,9 @@ export default function SettingsUsers() {
         </div>
       }
     >
-      {error && <div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-slate-400">
           <Loader2 size={16} className="animate-spin" /> Loading users…
         </div>
       ) : (
@@ -197,8 +197,8 @@ export default function SettingsUsers() {
               h: 'User',
               r: (user) => (
                 <div>
-                  <div className="font-medium text-slate-900">{user.name}</div>
-                  <div className="text-xs text-slate-500">{user.email}</div>
+                  <div className="font-medium text-slate-900 dark:text-slate-100">{user.name}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{user.email}</div>
                 </div>
               ),
             },
@@ -232,7 +232,7 @@ export default function SettingsUsers() {
                         v="ghost"
                         icon={Trash2}
                         title="Delete user"
-                        className="text-red-600 hover:bg-red-50"
+                        className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                         onClick={() => setConfirmDelete(user)}
                       />
                     </>
