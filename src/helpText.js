@@ -188,7 +188,7 @@ export const help = {
     text: 'Only Open and In Progress count as active on the dashboard. Filled and Closed keep the order but stop counting.',
   },
   deleteJob: {
-    text: 'Deleting an opening also removes its applications. The server refuses while it still has payments, expenses, commissions or deployments.',
+    text: 'In API mode the server refuses to delete an opening while it still has applications, payments, expenses, commissions or deployments. Demo mode deletes the opening together with its applications.',
   },
   availability: {
     text: 'Available, Available in 30 days, or Placed. Deployed sets Placed automatically and leaving Deployed sets Available again.',
