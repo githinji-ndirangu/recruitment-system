@@ -46,7 +46,7 @@ export default function SettingsAccess() {
     finally{setSaving('')}
   }
 
-  if(loading)return <Card><div className="flex items-center gap-2 py-8 justify-center text-sm text-slate-500 dark:text-slate-400"><Loader2 size={16} className="animate-spin"/>Loading roles…</div></Card>
+  if(loading)return <Card><div className="flex items-center gap-2 py-8 justify-center text-sm text-slate-500 dark:text-slate-400">Loading roles…</div></Card>
 
   return <Card pad={false} title={<span className="inline-flex items-center gap-1">Module access by role<HelpTip text={help.roleMatrix} label="module access by role"/></span>}>
     {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}

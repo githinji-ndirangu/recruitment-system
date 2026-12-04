@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {KeyRound, Loader2, Pencil, Plus, RefreshCw, ShieldOff, ShieldCheck, Trash2} from 'lucide-react'
+import {KeyRound, Pencil, Plus, RefreshCw, ShieldOff, ShieldCheck, Trash2} from 'lucide-react'
 import {resourceData} from '../api'
 import {useAuth} from '../auth'
 import {fmtDate} from '../lib'
@@ -188,7 +188,7 @@ export default function SettingsUsers() {
       {error && <div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500 dark:text-slate-400">
-          <Loader2 size={16} className="animate-spin" /> Loading users…
+          Loading users…
         </div>
       ) : (
         <Table
