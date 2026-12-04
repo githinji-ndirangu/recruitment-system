@@ -6,6 +6,7 @@ import {Btn,Card,PageHeader,Badge,Table,Sel,StageSelect,SearchBox,FormModal,Prog
 import {byId,fmtDate,money,paidBy,readiness,score} from '../lib'
 import {STAGES} from '../data'
 import {useStageMove} from '../hooks/useStageMove'
+import {help} from '../helpText'
 import {DocModal} from './Documents'
 import {PaymentForm} from './Finance'
 export default function Candidates({id}){return id?<Profile id={id}/>:<List/>}
