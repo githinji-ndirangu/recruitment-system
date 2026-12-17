@@ -38,7 +38,7 @@ export default function SettingsAccess() {
   const save=async role=>{
     setSaving(role.id);setError('')
     try{
-      const payload=await api.put(`/roles/${encodeURIComponent(role.id)}/permissions`,{permissions:role.permissions})
+      const payload=await api.put(`/roles/${encodeURIComponent(role.slug)}/permissions`,{permissions:role.permissions})
       const saved=resourceData(payload)
       setRoles(list=>list.map(r=>r.id===saved.id?{...r,permissions:saved.permissions}:r))
       toast(`${role.name} permissions saved`)
@@ -58,8 +58,8 @@ export default function SettingsAccess() {
           {Object.entries(ACTION_LABELS).map(([action,label])=><tr key={action}>
             <td className="px-4 py-1.5 text-xs text-slate-500 dark:text-slate-400">{label}</td>
             {roles.map(role=>{
-              const locked=role.id==='administrator'||!editable
-              const checked=role.id==='administrator'||role.permissions.includes(`${module}.${action}`)
+              const locked=role.slug==='administrator'||!editable
+              const checked=role.slug==='administrator'||role.permissions.includes(`${module}.${action}`)
               return <td key={role.id} className="px-3 py-1.5 text-center">
                 <input type="checkbox" checked={checked} disabled={locked} onChange={event=>{
                   setRoles(list=>list.map(r=>{
@@ -77,7 +77,7 @@ export default function SettingsAccess() {
     </table></div>
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
       <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Lock size={13}/>The Administrator role always has every permission.</div>
-      <div className="flex flex-wrap gap-2">{roles.filter(role=>role.id!=='administrator').map(role=><Btn key={role.id} v="outline" disabled={!editable||saving===role.id} onClick={()=>save(role)}>
+      <div className="flex flex-wrap gap-2">{roles.filter(role=>role.slug!=='administrator').map(role=><Btn key={role.id} v="outline" disabled={!editable||saving===role.id} onClick={()=>save(role)}>
         {saving===role.id?<><Loader2 size={14} className="animate-spin"/>Saving…</>:<><RotateCcw size={14}/>Save {role.name}</>}
       </Btn>)}</div>
     </div>

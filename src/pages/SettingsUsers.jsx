@@ -16,13 +16,23 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
 
   const save = async () => {
     setError('')
+
+    // The role list carries the numeric role id, which is what the user
+    // endpoints expect. An untouched empty select must not become 0.
+    const chosenRole = roleId === '' || roleId === null ? NaN : Number(roleId)
+
+    if (!Number.isInteger(chosenRole)) {
+      setError('Choose a role for this user.')
+      return
+    }
+
     setSaving(true)
 
     try {
       if (existing) {
         await api.patch(`/users/${existing.id}`, {name, email, phone})
-        if (Number(roleId) !== Number(existing.role?.id)) {
-          await api.patch(`/users/${existing.id}/role`, {role_id: Number(roleId)})
+        if (chosenRole !== Number(existing.role?.id)) {
+          await api.patch(`/users/${existing.id}/role`, {role_id: chosenRole})
         }
         onSaved()
         onClose()
@@ -31,7 +41,7 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
           name,
           email,
           phone,
-          role_id: Number(roleId),
+          role_id: chosenRole,
         })
         onSaved()
         onTemporaryPassword({
