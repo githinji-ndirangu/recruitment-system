@@ -81,10 +81,16 @@ export const BrandingContext = createContext(null)
 
 export function BrandingProvider({children}) {
   const [brand, setBrand] = useState(() => (USE_API ? {...DEFAULT_BRAND} : readDemoBranding()))
+  // Demo mode knows the company name synchronously; API mode learns it from
+  // /api/branding. Screens that print the name wait for `ready` instead of
+  // flashing the default and swapping it a moment later. Nothing is ever
+  // blocked behind this flag: the login form renders either way.
+  const [ready, setReady] = useState(!USE_API)
 
   const refresh = useCallback(async () => {
     if (!USE_API) {
       setBrand(readDemoBranding())
+      setReady(true)
       return
     }
 
@@ -92,6 +98,9 @@ export function BrandingProvider({children}) {
       setBrand(await readApiBranding())
     } catch {
       // The defaults stay on screen; the next successful sign-in retries.
+    } finally {
+      // A failed request still ends the wait, so the defaults are printed.
+      setReady(true)
     }
   }, [])
 
@@ -124,20 +133,21 @@ export function BrandingProvider({children}) {
     setBrand((current) => normalise({...current, ...next}))
   }, [])
 
-  const value = useMemo(() => ({...brand, apply, refresh}), [brand, apply, refresh])
+  const value = useMemo(() => ({...brand, ready, apply, refresh}), [brand, ready, apply, refresh])
 
   return <BrandingContext.Provider value={value}>{children}</BrandingContext.Provider>
 }
 
 const FALLBACK = {
   ...DEFAULT_BRAND,
+  ready: true,
   apply: () => {},
   refresh: async () => {},
 }
 
 /**
- * name, shortName, tagline and logoUrl. Components outside the provider (an
- * early error screen) still get the defaults instead of crashing.
+ * name, shortName, tagline, logoUrl and ready. Components outside the provider
+ * (an early error screen) still get the defaults instead of crashing.
  */
 export function useBranding() {
   return useContext(BrandingContext) || FALLBACK

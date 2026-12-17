@@ -50,7 +50,7 @@ const visibleNav=NAV.map(([group,items])=>[group,items.filter(([key])=>!enabled|
 const activeKey=enabled?effectivePage:page
 const displayName=enabled?user?.name||'Staff':"Amina Njoroge"
 const displayRole=enabled?user?.role?.name||'Staff':'Administrator'
-if(enabled&&effectivePage==='login')return <Splash label="Opening workspace…"/>
+if(enabled&&effectivePage==='login')return <Splash/>
 return <ErrorBoundary><Workspace effectivePage={effectivePage} page={page} id={id} Page={Page} col={col} setCol={setCol} mob={mob} setMob={setMob} q={q} setQ={setQ} bell={bell} setBell={setBell} prof={prof} setProf={setProf} resetOpen={resetOpen} setResetOpen={setResetOpen} searchHits={searchHits} setSearchHits={setSearchHits} visibleNav={visibleNav} activeKey={activeKey} displayName={displayName} displayRole={displayRole} enabled={enabled} can={can} logout={logout} warning={warning} stay={stay}/></ErrorBoundary>
 }
 
@@ -113,7 +113,9 @@ useEffect(()=>{
   ]
   setSearchHits(hits)
 },[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled,loadSearch])
-if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
+// A refresh after the first load keeps the shell on screen; only a workspace
+// with no data at all waits on the (invisible) placeholder.
+if(enabled&&dbLoading&&!db?.meta?.generatedAt)return <Splash/>
 const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-slate-50 no-print dark:border-slate-800 dark:bg-slate-900',col?'w-16':'w-64')}>
 <div className={cx('flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 dark:border-slate-800',col?'justify-center px-2':'px-4')}><BrandMark/>{!col&&<div className="min-w-0 leading-tight"><div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{brand.shortName || brand.name}</div><div className="truncate text-xs text-slate-500 dark:text-slate-400">{brand.tagline}</div></div>}</div>
 <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1.5 px-3 text-[11px] font-semibold uppercase text-slate-400 dark:text-slate-500">{g}</div>}{items.map(([k,l,I])=><SideLink key={k} href={'#/'+k} label={l} Icon={I} active={activeKey===k} collapsed={col} onClick={()=>setMob(false)}/>)}</div>)}</nav>

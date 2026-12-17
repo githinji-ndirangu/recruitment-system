@@ -28,6 +28,6 @@ const [toasts,setToasts]=useState([])
 const toast=useCallback((m,t='ok')=>{const id=Math.random();setToasts(x=>[...x,{id,m,t}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),3200)},[])
 const store=useApiDb(api,toast)
 const hydrated=!!store.db?.meta?.generatedAt
-if(store.loading&&!hydrated)return <><Splash label="Loading workspace data…"/><Toasts toasts={toasts}/></>
+if(store.loading&&!hydrated)return <><Splash/><Toasts toasts={toasts}/></>
 if(store.error&&!hydrated)return <BootstrapError message={store.error} onRetry={store.refresh}/>
 return <DBContext.Provider value={store}>{children}<Toasts toasts={toasts}/></DBContext.Provider>}

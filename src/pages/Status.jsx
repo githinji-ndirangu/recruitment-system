@@ -2,20 +2,14 @@ import {AlertTriangle, Search} from 'lucide-react'
 import {Btn, Card, go} from '../ui'
 import {BrandMark, useBranding} from '../branding'
 
-export function Splash({label = 'Loading…'}) {
-  const brand = useBranding()
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-      <div className="flex flex-col items-center gap-3">
-        <BrandMark size="lg" />
-        <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">{brand.name}</div>
-        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-          {label}
-        </div>
-      </div>
-    </div>
-  )
+/**
+ * The placeholder shown while the session or the workspace loads. It is
+ * deliberately empty: the page keeps its normal background colour in light and
+ * dark mode and nothing else, so no logo, name or spinner flashes before the
+ * sign-in screen.
+ */
+export function Splash() {
+  return <div aria-hidden="true" className="min-h-screen bg-slate-50 dark:bg-slate-950" />
 }
 
 export function NoAccess() {

@@ -53,18 +53,26 @@ export default function Login() {
 
       <div className="flex min-h-[100dvh] overflow-y-auto px-4 py-10 sm:px-6 lg:min-h-0 lg:px-10">
         <div className="m-auto w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3">
-            <BrandMark size="lg" className="hidden sm:flex" />
-            <div className="min-w-0">
-              <div className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100">{brand.name}</div>
-              <div className="truncate text-xs text-slate-500 dark:text-slate-400">{brand.tagline}</div>
-            </div>
+          {/* The form is usable immediately; only the company text waits for
+              /api/branding, so the default name never flashes up first. */}
+          <div className="mb-8 flex min-h-11 items-center gap-3">
+            {brand.ready && (
+              <>
+                <BrandMark size="lg" className="hidden sm:flex" />
+                <div className="min-w-0">
+                  <div className="truncate text-lg font-semibold text-slate-900 dark:text-slate-100">{brand.name}</div>
+                  <div className="truncate text-xs text-slate-500 dark:text-slate-400">{brand.tagline}</div>
+                </div>
+              </>
+            )}
           </div>
 
           <section className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
             <div className="mb-6">
               <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Staff sign in</h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Access the {brand.name} recruitment workspace.</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {brand.ready ? `Access the ${brand.name} recruitment workspace.` : '\u00a0'}
+              </p>
             </div>
 
             {sessionMessage && (
@@ -144,7 +152,7 @@ export default function Login() {
           </section>
 
           <p className="mt-5 text-center text-[11px] text-slate-400 dark:text-slate-500">
-            Authorised {brand.name} staff only.
+            {brand.ready ? `Authorised ${brand.name} staff only.` : '\u00a0'}
           </p>
         </div>
       </div>
