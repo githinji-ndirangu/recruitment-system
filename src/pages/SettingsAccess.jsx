@@ -51,10 +51,10 @@ export default function SettingsAccess() {
   return <Card pad={false} title={<span className="inline-flex items-center gap-1">Module access by role<HelpTip text={help.roleMatrix} label="module access by role"/></span>}>
     {error&&<div className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{error}</div>}
     <div className="overflow-x-auto"><table className="w-full text-sm">
-      <thead><tr className="border-b bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400"><th className="px-4 py-2.5 text-left font-medium">Module</th>{roles.map(role=><th key={role.id} className="px-3 py-2.5 text-center font-medium"><span className="inline-flex items-center gap-1">{role.name}<HelpTip text={roleHelp[role.name]} label={role.name}/></span></th>)}</tr></thead>
+      <thead><tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400"><th className="px-4 py-2.5 text-left">Module</th>{roles.map(role=><th key={role.id} className="px-3 py-2.5 text-center"><span className="inline-flex items-center gap-1">{role.name}<HelpTip text={roleHelp[role.name]} label={role.name}/></span></th>)}</tr></thead>
       <tbody className="divide-y dark:divide-slate-800">
         {modules.map(([module,label])=><Fragment key={module}>
-          <tr className="bg-slate-50/60 dark:bg-slate-800/40"><td className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" colSpan={roles.length+1}>{label}</td></tr>
+          <tr className="bg-slate-50 dark:bg-slate-800/40"><td className="px-4 py-1.5 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400" colSpan={roles.length+1}>{label}</td></tr>
           {Object.entries(ACTION_LABELS).map(([action,label])=><tr key={action}>
             <td className="px-4 py-1.5 text-xs text-slate-500 dark:text-slate-400">{label}</td>
             {roles.map(role=>{

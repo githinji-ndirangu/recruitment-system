@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react'
 import {ArrowRight, BookOpen, ChevronDown, List, Printer, ThumbsDown, ThumbsUp} from 'lucide-react'
 import {useAuth} from '../auth'
+import {useBranding} from '../branding'
 import {Btn, Card, PageHeader, SearchBox, Tooltip, cx, go} from '../ui'
 import {PAGE_PERMISSIONS} from '../permissions'
 import {TUTORIAL_GROUPS} from '../tutorials'
@@ -86,6 +87,7 @@ function Block({block, enabled, can}) {
 
 export default function Tutorials({id}) {
   const {enabled, can} = useAuth()
+  const brand = useBranding()
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState({})
   const [tocOpen, setTocOpen] = useState(false)
@@ -125,7 +127,7 @@ export default function Tutorials({id}) {
 
   return (
     <>
-      <PageHeader title="Help & Tutorials" sub="Guides, business rules and answers for the Safari Global workspace">
+      <PageHeader title="Help & Tutorials" sub={`Guides, business rules and answers for the ${brand.name} workspace`}>
         <Btn v="outline" icon={Printer} onClick={() => window.print()} className="no-print">Print this page</Btn>
       </PageHeader>
 
@@ -151,7 +153,7 @@ export default function Tutorials({id}) {
             <ul className="space-y-2">
               {groups.map((group) => (
                 <li key={group.id}>
-                  <a href={`#/tutorials/${group.sections[0].id}`} onClick={() => setTocOpen(false)} className="block text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-primary-700 dark:text-slate-400 dark:hover:text-primary-300">{group.title}</a>
+                  <a href={`#/tutorials/${group.sections[0].id}`} onClick={() => setTocOpen(false)} className="block text-xs font-semibold uppercase text-slate-500 hover:text-primary-700 dark:text-slate-400 dark:hover:text-primary-300">{group.title}</a>
                   <ul className="mt-1 space-y-0.5">
                     {group.sections.map((section) => (
                       <li key={section.id}>
@@ -195,7 +197,7 @@ export default function Tutorials({id}) {
                 const choice = feedback[section.id]
 
                 return (
-                  <article key={section.id} id={`tut-${section.id}`} className="scroll-mt-6 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+                  <article key={section.id} id={`tut-${section.id}`} className="scroll-mt-6 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                     <h3>
                       <button
                         type="button"

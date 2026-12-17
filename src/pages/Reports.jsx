@@ -7,6 +7,8 @@ import {jobStats,readiness,paidBy,byId,money} from '../lib'
 import {STAGES} from '../data'
 import {downloadCsv,csvFilename} from '../csv'
 import {useTheme,chartTheme} from '../theme'
+import {useIsNarrow} from '../hooks/useMediaQuery'
+import {YWrapTick} from '../components/Charts'
 import {help,reportHelp} from '../helpText'
 const grp=(list,key,f)=>Object.values(list.reduce((a,x)=>{const k=key(x);a[k]=a[k]||{name:k};f(a[k],x);return a},{}))
 const R={
@@ -31,7 +33,7 @@ const {db}=useDB(),[rep,setRep]=useState('Vacancies by country'),[co,setCo]=useS
 const jobs=db.jobs.filter(j=>(!co||j.country===co)&&(!ca||j.category===ca)),{keys,data,extra=[]}=R[rep](db,jobs)
 return <><div className="no-print"><PageHeader title="Reports & Analytics" sub="Operational and financial insight"><Sel className="!w-40" all="All countries" value={co} onChange={setCo} options={db.settings.countries}/><Sel className="!w-40" all="All categories" value={ca} onChange={setCa} options={db.settings.categories}/></PageHeader></div>
 <div className="grid gap-4 lg:grid-cols-[230px_1fr]"><Card pad={false} className="h-fit no-print"><ul className="p-1.5">{Object.keys(R).map(k=><li key={k}><Tip content={reportHelp[k]} display="block"><button onClick={()=>setRep(k)} className={cx('w-full rounded-lg px-3 py-2 text-left text-sm',rep===k?'bg-primary-50 font-medium text-primary-800 dark:bg-primary-950/60 dark:text-primary-200':'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800')}>{k}</button></Tip></li>)}</ul></Card>
-<div className="space-y-4 min-w-0"><Card title={rep} className="no-print"><div className="h-72"><ResponsiveContainer><BarChart data={data}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke={C.grid}/><XAxis dataKey="name" tick={{fontSize:11, fill:C.ticks}} tickLine={false} axisLine={false} interval={0} angle={data.length>6?-20:0} height={data.length>6?70:30} textAnchor={data.length>6?'end':'middle'}/><YAxis tick={{fontSize:12, fill:C.ticks}} tickLine={false} axisLine={false}/><Tooltip contentStyle={C.tooltip} labelStyle={{color:C.tooltipLabel}} cursor={{fill:C.cursor}}/><Legend wrapperStyle={{fontSize:12, color:C.legend}}/>{keys.map((k,i)=><Bar key={k} dataKey={k} fill={C.series[i%4]} radius={[3,3,0,0]}/>)}</BarChart></ResponsiveContainer></div></Card>
+<div className="space-y-4 min-w-0"><Card title={rep} className="no-print"><ReportChart data={data} keys={keys} C={C}/></Card>
 <Card pad={false}><div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 dark:border-slate-800"><h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{rep}</h3><Btn v="outline" icon={Download} className="no-print" onClick={()=>csvExport(rep,keys,extra,data)}>Download CSV</Btn></div>
 <Table rows={data.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>typeof d[k]==='number'?d[k].toLocaleString():d[k]})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></div></div></>}
 
@@ -60,7 +62,57 @@ return <><div className="no-print"><PageHeader title="Reports & Analytics" sub="
 <div className="grid gap-4 lg:grid-cols-[230px_1fr]"><Card pad={false} className="h-fit no-print">{listError?<div className="p-4 text-sm text-red-700 dark:text-red-300">{listError}</div>:<ul className="p-1.5">{list.map(r=><li key={r.key}><Tip content={reportHelp[r.name]} display="block"><button onClick={()=>setKey(r.key)} className={cx('w-full rounded-lg px-3 py-2 text-left text-sm',key===r.key?'bg-primary-50 font-medium text-primary-800 dark:bg-primary-950/60 dark:text-primary-200':'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800')}>{r.name}</button></Tip></li>)}{!list.length&&<li className="px-3 py-4 text-sm text-slate-500 dark:text-slate-400">No reports available for your role.</li>}</ul>}</Card>
 <div className="space-y-4 min-w-0">{loading?<Card><div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Loading report…</div></Card>
 :error?<Card><div className="flex flex-wrap items-center justify-between gap-3 py-2"><span className="text-sm text-red-700 dark:text-red-300">{error}</span><Btn v="outline" onClick={()=>setAttempt(n=>n+1)}>Retry</Btn></div></Card>
-:<><Card title={data?.name||'Report'} className="no-print"><div className="h-72">{rows.length?<ResponsiveContainer><BarChart data={rows}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke={C.grid}/><XAxis dataKey="name" tick={{fontSize:11, fill:C.ticks}} tickLine={false} axisLine={false} interval={0} angle={rows.length>6?-20:0} height={rows.length>6?70:30} textAnchor={rows.length>6?'end':'middle'}/><YAxis tick={{fontSize:12, fill:C.ticks}} tickLine={false} axisLine={false}/><Tooltip contentStyle={C.tooltip} labelStyle={{color:C.tooltipLabel}} cursor={{fill:C.cursor}}/><Legend wrapperStyle={{fontSize:12, color:C.legend}}/>{keys.map((k,i)=><Bar key={k} dataKey={k} fill={C.series[i%4]} radius={[3,3,0,0]}/>)}</BarChart></ResponsiveContainer>:<div className="flex h-full items-center justify-center text-sm text-slate-500 dark:text-slate-400">No data for the selected filters</div>}</div>
+:<><Card title={data?.name||'Report'} className="no-print">{rows.length?<ReportChart data={rows} keys={keys} C={C}/>:<div className="flex h-72 items-center justify-center text-sm text-slate-500 dark:text-slate-400">No data for the selected filters</div>}
 {data?.notes&&<p className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">{data.notes}</p>}</Card>
 <Card pad={false}><div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 dark:border-slate-800"><h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{data?.name||'Report'}</h3><Btn v="outline" icon={Download} className="no-print" onClick={()=>csvExport(data?.name||'report',keys,extra,rows)}>Download CSV</Btn></div>
 <Table rows={rows.map((d,i)=>({id:i,...d}))} empty="No data for the selected filters" cols={[{h:'Name',r:d=>d.name},...keys.map(k=>({h:k,r:d=>fmt(d[k])})),...extra.map(k=>({h:k,r:d=>d[k]}))]}/></Card></>}</div></div></>}
+
+/**
+ * Reports reuse the dashboard's axis switch: on phones the bars lie down so a
+ * long row name (candidate, job title) keeps its own column instead of a
+ * rotated label colliding with its neighbours.
+ */
+function ReportChart({data, keys, C}) {
+  const narrow = useIsNarrow()
+
+  if (narrow) {
+    const height = Math.max(180, data.length * (keys.length > 1 ? 46 : 34))
+    return (
+      <div style={{height}}>
+        <ResponsiveContainer>
+          <BarChart data={data} layout="vertical" margin={{top: 4, right: 8, bottom: 4, left: 0}}>
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={C.grid}/>
+            <XAxis type="number" tick={{fontSize: 11, fill: C.ticks}} tickLine={false} axisLine={false}/>
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={112}
+              interval={0}
+              tickLine={false}
+              axisLine={false}
+              tick={(props) => <YWrapTick {...props} fill={C.ticks} maxChars={16} fontSize={11}/>}
+            />
+            <Tooltip contentStyle={C.tooltip} labelStyle={{color: C.tooltipLabel}} cursor={{fill: C.cursor}}/>
+            <Legend wrapperStyle={{fontSize: 11, color: C.legend}}/>
+            {keys.map((key, index) => <Bar key={key} dataKey={key} fill={C.series[index % 4]} radius={[0, 4, 4, 0]}/>)}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    )
+  }
+
+  return (
+    <div className="h-72">
+      <ResponsiveContainer>
+        <BarChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={C.grid}/>
+          <XAxis dataKey="name" tick={{fontSize: 11, fill: C.ticks}} tickLine={false} axisLine={false} interval={0} angle={data.length > 6 ? -20 : 0} height={data.length > 6 ? 70 : 30} textAnchor={data.length > 6 ? 'end' : 'middle'}/>
+          <YAxis tick={{fontSize: 11, fill: C.ticks}} tickLine={false} axisLine={false}/>
+          <Tooltip contentStyle={C.tooltip} labelStyle={{color: C.tooltipLabel}} cursor={{fill: C.cursor}}/>
+          <Legend wrapperStyle={{fontSize: 11, color: C.legend}}/>
+          {keys.map((key, index) => <Bar key={key} dataKey={key} fill={C.series[index % 4]} radius={[3, 3, 0, 0]}/>)}
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}

@@ -56,7 +56,7 @@ function XWrapTick({x, y, payload, fill, maxChars, fontSize}) {
 }
 
 /** Category axis tick, right-aligned in the fixed label column. */
-function YWrapTick({x, y, payload, fill, maxChars, fontSize}) {
+export function YWrapTick({x, y, payload, fill, maxChars, fontSize}) {
   const lines = wrapLabel(payload?.value, maxChars)
   const step = fontSize + 2
   const start = (-(lines.length - 1) * step) / 2 + 4
