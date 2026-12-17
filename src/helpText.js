@@ -324,28 +324,6 @@ export const reportHelp = {
   },
 }
 
-/** Dashboard cards, keyed by the label shown on the card. */
-export const kpiHelp = {
-  'Total candidates': {
-    text: 'Every candidate on file. The line underneath counts the ones whose availability is Available.',
-  },
-  'Active job openings': {
-    text: 'Job orders with status Open or In Progress. The line underneath counts every order on file.',
-  },
-  'Available vacancies': {
-    text: 'Remaining vacancies on the active openings, after everything in the allocation stages is subtracted.',
-  },
-  'In processing': {
-    text: 'Applications at Employer Approved, Processing or Ready for Deployment.',
-  },
-  Deployments: {
-    text: 'Applications at stage Deployed, meaning the worker has travelled.',
-  },
-  'Total collections': {
-    text: 'Payments received, with voided payments left out. The line underneath counts them.',
-  },
-}
-
 /** Role summaries taken from the live permission matrix in the API. */
 export const roleHelp = {
   Administrator: help.roleAdmin,
