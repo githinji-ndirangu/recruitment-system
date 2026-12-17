@@ -153,12 +153,11 @@ export default function Login() {
 }
 
 /**
- * The left half from 1024px up: the photo (or the gradient when the file is
- * missing) with the brand and the access note over a dark scrim.
+ * The left half from 1024px up: the photo when the file exists, and the blue
+ * gradient behind it (or on its own) when it does not. Nothing is drawn over
+ * the image, so the picture is the whole panel.
  */
 function HeroPanel() {
-  const brand = useBranding()
-
   return (
     <aside className="relative hidden overflow-hidden bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-800 lg:block">
       {HERO_SRC && (
@@ -171,18 +170,6 @@ function HeroPanel() {
           }}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-900/10" />
-      <div className="relative flex h-full flex-col justify-between p-10 xl:p-12">
-        <div className="flex items-center gap-3 text-white">
-          <BrandMark />
-          {brand.shortName && <span className="text-xs font-medium uppercase text-white/75">{brand.shortName}</span>}
-        </div>
-        <div className="max-w-sm text-white">
-          <p className="text-3xl font-semibold">{brand.name}</p>
-          <p className="mt-2 text-sm text-white/80">{brand.tagline}</p>
-          <p className="mt-6 text-xs font-medium uppercase text-white/60">Staff access only.</p>
-        </div>
-      </div>
     </aside>
   )
 }
