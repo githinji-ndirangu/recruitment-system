@@ -5,7 +5,8 @@ import {useAuth} from './auth'
 import {useHash,go,cx,Avatar,inp,Btn,Modal,Confirm,Tooltip} from './ui'
 import {fmtDate} from './lib'
 import ErrorBoundary from './components/ErrorBoundary'
-import ThemeToggle from './components/ThemeToggle'
+import ThemeMenu from './components/ThemeMenu'
+import {BrandMark, useBranding} from './branding'
 import {useIdleTimeout} from './hooks/useIdleTimeout'
 import Dashboard from './pages/Dashboard'
 import Jobs from './pages/Jobs'
@@ -30,7 +31,7 @@ const API_PAGES={...PAGES,profile:Profile}
 
 // A sidebar item. Collapsed, it is icon-only, so the label becomes a tooltip.
 function SideLink({href,label,Icon,active,collapsed,onClick}){
-const link=<a href={href} title={label} aria-current={active?'page':undefined} onClick={onClick} className={cx('flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm',active?'bg-primary-50 font-medium text-primary-800 dark:bg-primary-950/60 dark:text-primary-200':'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800',collapsed?'justify-center':'mb-0.5')}><Icon size={17}/>{!collapsed&&label}</a>
+const link=<a href={href} title={label} aria-current={active?'page':undefined} onClick={onClick} className={cx('flex h-10 items-center gap-3 rounded-lg px-3 text-sm',active?'bg-white font-medium text-primary-700 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-primary-300 dark:ring-slate-700':'text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800',collapsed?'justify-center':'mb-0.5')}><Icon size={18} className="shrink-0"/>{!collapsed&&<span className="truncate">{label}</span>}</a>
 return collapsed?<Tooltip content={label} placement="bottom" display="block" className="mb-0.5">{link}</Tooltip>:link}
 
 export default function App(){
@@ -54,6 +55,7 @@ return <ErrorBoundary><Workspace effectivePage={effectivePage} page={page} id={i
 }
 
 function Workspace({effectivePage,page,id,Page,col,setCol,mob,setMob,q,setQ,bell,setBell,prof,setProf,resetOpen,setResetOpen,searchHits,setSearchHits,visibleNav,activeKey,displayName,displayRole,enabled,can,logout,warning,stay}){
+const brand=useBranding()
 const dbStore=useDB()
 const store=dbStore || {}
 const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead,loadUnreadCount,loadSearch}=store
@@ -112,31 +114,43 @@ useEffect(()=>{
   setSearchHits(hits)
 },[q,db?.candidates,db?.jobs,db?.employers,db?.meta,enabled,loadSearch])
 if(enabled&&dbLoading)return <Splash label="Loading workspace data…"/>
-const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 no-print',col?'w-16':'w-64')}>
-<div className="flex h-14 items-center gap-2 border-b border-slate-100 px-4 dark:border-slate-800"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-700 text-sm font-bold text-white">S</span>{!col&&<div className="leading-tight"><div className="text-sm font-semibold">Safari Global</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Recruitment Mgmt</div></div>}</div>
-<nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1 px-2 text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">{g}</div>}{items.map(([k,l,I])=><SideLink key={k} href={'#/'+k} label={l} Icon={I} active={activeKey===k} collapsed={col} onClick={()=>setMob(false)}/>)}</div>)}</nav>
-<Tooltip content={col?'Expand sidebar':'Collapse sidebar'} display="block"><button onClick={()=>setCol(!col)} aria-label={col?'Expand sidebar':'Collapse sidebar'} aria-expanded={!col} className="hidden h-11 w-full items-center justify-center gap-2 border-t border-slate-100 text-xs text-slate-500 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex">{col?<ChevronsRight size={16}/>:<><ChevronsLeft size={16}/>Collapse</>}</button></Tooltip></aside>
-return <div className="flex h-screen dark:bg-slate-950 dark:text-slate-100">
+const Side=<aside className={cx('flex h-full flex-col border-r border-slate-200 bg-slate-50 no-print dark:border-slate-800 dark:bg-slate-900',col?'w-16':'w-64')}>
+<div className={cx('flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 dark:border-slate-800',col?'justify-center px-2':'px-4')}><BrandMark/>{!col&&<div className="min-w-0 leading-tight"><div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{brand.name}</div><div className="truncate text-xs text-slate-500 dark:text-slate-400">{brand.tagline}</div></div>}</div>
+<nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">{visibleNav.map(([g,items])=><div key={g}>{!col&&<div className="mb-1.5 px-3 text-[11px] font-semibold uppercase text-slate-400 dark:text-slate-500">{g}</div>}{items.map(([k,l,I])=><SideLink key={k} href={'#/'+k} label={l} Icon={I} active={activeKey===k} collapsed={col} onClick={()=>setMob(false)}/>)}</div>)}</nav>
+<Tooltip content={col?'Expand sidebar':'Collapse sidebar'} display="block"><button onClick={()=>setCol(!col)} aria-label={col?'Expand sidebar':'Collapse sidebar'} aria-expanded={!col} className="hidden h-11 w-full items-center justify-center gap-2 border-t border-slate-200 text-xs font-medium text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 lg:flex">{col?<ChevronsRight size={16}/>:<><ChevronsLeft size={16}/>Collapse</>}</button></Tooltip></aside>
+return <div className="app-shell flex bg-white dark:bg-slate-950 dark:text-slate-100">
 <div className="hidden lg:block">{Side}</div>
-{mob&&<div className="fixed inset-0 z-40 flex bg-slate-900/40 dark:bg-slate-950/70 lg:hidden no-print" onClick={()=>setMob(false)}><div onClick={e=>e.stopPropagation()}>{Side}</div></div>}
+{mob&&<div className="fixed inset-0 z-40 flex bg-slate-900/40 pt-[env(safe-area-inset-top)] dark:bg-slate-950/70 lg:hidden no-print" onClick={()=>setMob(false)}><div className="h-full shadow-xl" onClick={e=>e.stopPropagation()}>{Side}</div></div>}
 <div className="flex min-w-0 flex-1 flex-col">
-<header className="relative z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-4 no-print">
+<header className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)] no-print dark:border-slate-800 dark:bg-slate-900"><div className="flex h-14 items-center gap-3 px-4">
 <Tooltip content="Open navigation"><button className="lg:hidden" aria-label="Open navigation" aria-expanded={mob} onClick={()=>setMob(true)}><Menu size={20}/></button></Tooltip>
-<div className="relative w-full max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>setSearchOpen(true)} onKeyDown={e=>{
+<div className="relative min-w-0 flex-1 sm:max-w-md" ref={searchBox}><Search size={15} className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500"/><input value={q} onChange={e=>{setQ(e.target.value);setSearchOpen(true)}} onFocus={()=>setSearchOpen(true)} onKeyDown={e=>{
 if(e.key==='Escape'){setSearchOpen(false);setQ('')}
 else if(e.key==='ArrowDown'&&showHits){e.preventDefault();setHi(i=>(i+1)%searchHits.length)}
 else if(e.key==='ArrowUp'&&showHits){e.preventDefault();setHi(i=>(i-1+searchHits.length)%searchHits.length)}
 else if(e.key==='Enter'&&showHits&&searchHits[hi]){e.preventDefault();go(searchHits[hi][0]);setQ('');setSearchOpen(false)}
-}} aria-label="Search candidates, jobs and employers" placeholder="Search candidates, jobs, employers…" className={cx(inp,'pl-9 bg-slate-50')}/>
-{showHits&&<div className="absolute left-0 right-0 top-11 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800',i===hi&&'bg-primary-50 dark:bg-primary-950/60')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500 dark:text-slate-400">{r[2]}</div></button>)}</div>}</div>
-<div className="ml-auto flex items-center gap-2">
-<ThemeToggle compact className="shrink-0"/>
+}} aria-label="Search candidates, jobs and employers" placeholder="Search candidates, jobs, employers…" className={cx(inp,'bg-slate-50 pl-9 focus:bg-white dark:focus:bg-slate-900')}/>
+{showHits&&<div className="absolute left-0 right-0 top-11 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800',i===hi&&'bg-primary-50 dark:bg-primary-950/60')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500 dark:text-slate-400">{r[2]}</div></button>)}</div>}</div>
+<div className="ml-auto flex shrink-0 items-center gap-1.5">
 <div className="relative"><Tooltip content={unread>0?`Notifications, ${unread} unread`:'Notifications'}><button onClick={()=>{setBell(!bell);setProf(false)}} aria-label={unread>0?`Notifications, ${unread} unread`:'Notifications'} aria-expanded={bell} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button></Tooltip>
 {bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold dark:border-slate-800">Notifications<button className="text-xs font-normal text-primary-700 dark:text-primary-300" onClick={()=>markAllNotificationsRead?.().then(()=>setUnread(0)).catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)Promise.resolve(markNotificationRead?.(n.id)).then(()=>setUnread(u=>Math.max(0,u-1))).catch(()=>{});if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800',!n.read&&'bg-primary-50/50 dark:bg-primary-950/40')}><div className={n.link?'text-primary-800 dark:text-primary-300':undefined}>{n.text}</div><div className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{n.at?fmtDate(n.at):''}{n.at&&n.link?' · ':''}{n.link?'View':''}</div></button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">Notifications are not available for your account.</div>}</div></div>}</div>
-<div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} aria-label="Account menu" aria-expanded={prof} className="flex items-center gap-2 rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-slate-800"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{displayRole}</div></div></button>
-{prof&&<div className="absolute right-0 top-12 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-{enabled?<><button onClick={()=>{go('profile');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><UserRound size={15}/>Profile</button>{(can('settings.view')||can('users.view'))&&<button onClick={()=>{go(can('users.view')?'users':'settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button>}<button onClick={()=>{go('tutorials');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><BookOpen size={15}/>Help &amp; tutorials</button><button onClick={()=>{setProf(false);logout()}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><LogOut size={15}/>Log out</button></>:<><button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button><button onClick={()=>{go('tutorials');setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><BookOpen size={15}/>Help &amp; tutorials</button><button onClick={()=>{setResetOpen(true);setProf(false)}} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><RotateCcw size={15}/>Reset demo data</button></>}
-</div>}</div></div></header>
+<div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} aria-label="Account menu" aria-expanded={prof} className="flex items-center gap-2 rounded-xl p-1 pr-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{displayRole}</div></div></button>
+{prof&&<div className="absolute right-0 top-12 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+{enabled?<>
+<button onClick={()=>{go('profile');setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><UserRound size={15}/>Profile</button>
+{(can('settings.view')||can('users.view'))&&<button onClick={()=>{go(can('users.view')?'users':'settings');setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button>}
+<button onClick={()=>{go('tutorials');setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><BookOpen size={15}/>Help &amp; tutorials</button>
+</>:<>
+<button onClick={()=>{go('settings');setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><SetI size={15}/>Settings</button>
+<button onClick={()=>{go('tutorials');setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"><BookOpen size={15}/>Help &amp; tutorials</button>
+</>}
+<div className="my-1 border-t border-slate-100 dark:border-slate-800"/>
+<ThemeMenu/>
+<div className="my-1 border-t border-slate-100 dark:border-slate-800"/>
+{enabled
+?<button onClick={()=>{setProf(false);logout()}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><LogOut size={15}/>Log out</button>
+:<button onClick={()=>{setResetOpen(true);setProf(false)}} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"><RotateCcw size={15}/>Reset demo data</button>}
+</div>}</div></div></div></header>
 <main className="flex-1 overflow-y-auto p-4 lg:p-6 dark:bg-slate-950" onClick={()=>{setBell(false);setProf(false)}}><div className="mx-auto max-w-[1400px]">
 {enabled&&error&&<div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"><span>{error}</span><Btn v="outline" onClick={refresh}>Retry</Btn></div>}
 <ErrorBoundary><Page id={id} route={enabled?effectivePage:page}/></ErrorBoundary></div></main></div>
