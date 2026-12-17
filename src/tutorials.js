@@ -26,7 +26,7 @@ export const TUTORIAL_GROUPS = [
         id: 'what-is-irms',
         title: 'What IRMS is',
         blocks: [
-          {t: 'p', text: 'IRMS is the International Recruitment Management System Safari Global staff use to place Kenyan workers with employers in Oman, Qatar, the UAE, Saudi Arabia, Kuwait and Bahrain.'},
+          {t: 'p', text: 'IRMS is the International Recruitment Management System {company} staff use to place Kenyan workers with employers in Oman, Qatar, the UAE, Saudi Arabia, Kuwait and Bahrain.'},
           {t: 'p', text: 'It keeps the whole chain in one place: the employer and their job order, the candidate and their documents, matching and the pipeline, the visa, contract and flight, then the fees, commissions and expenses behind the placement.'},
           {t: 'tip', text: 'The sidebar only lists what your role can open. If a module is missing, ask an administrator rather than looking for a workaround.'},
         ],

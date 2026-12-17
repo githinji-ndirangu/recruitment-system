@@ -11,6 +11,9 @@ export function LocalDBProvider({children}){
 const [db,setDb]=useState(load),ref=useRef(db);ref.current=db
 const [toasts,setToasts]=useState([])
 useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}},[db])
+// Branding lives in db.settings: tell BrandingProvider so the sidebar, login
+// header and tab title follow an edit (or a demo reset) without a reload.
+useEffect(()=>{window.dispatchEvent(new Event('irms:branding'))},[db.settings])
 const toast=(m,t='ok')=>{const id=Math.random();setToasts(x=>[...x,{id,m,t}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),3200)}
 const log=(text,candId)=>setDb(d=>({...d,activity:[{id:'L'+Math.random(),text,candId,at:new Date().toISOString()},...d.activity].slice(0,200)}))
 const notify=text=>setDb(d=>({...d,notifications:[{id:'N'+Math.random(),text,read:false,at:new Date().toISOString()},...d.notifications]}))

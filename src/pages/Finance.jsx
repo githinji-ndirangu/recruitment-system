@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Plus,Receipt as RI,Ban} from 'lucide-react'
 import {useDB} from '../store'
-import {BRAND} from '../branding'
+import {BrandMark, useBranding} from '../branding'
 import {Btn,Card,PageHeader,Badge,Table,Sel,SearchBox,FormModal,Modal,Stat,Tabs,Progress,cx,inp,go,HelpTip} from '../ui'
 import {byId,fmtDate,money} from '../lib'
 import {help} from '../helpText'
@@ -16,13 +16,14 @@ const c=byId(db.candidates,v.candId);save('payments',{...values},'P',`Payment of
  * details and the recorder's name always match the stored payment.
  */
 function ReceiptModal({payment,onClose}){const {apiMode,loadReceipt,db}=useDB(),[data,setData]=useState(null),[err,setErr]=useState('')
+const brand=useBranding()
 useEffect(()=>{if(!apiMode)return;let live=true;loadReceipt(payment.id).then(r=>{if(live)setData(r)}).catch(e=>{if(live)setErr(e?.message||'Unable to load the receipt.')});return()=>{live=false}},[apiMode,loadReceipt,payment.id])
 // While the receipt is open, printing shows only this block on white. The body
 // class is removed on close so every other print job behaves as before.
 useEffect(()=>{document.body.classList.add('printing-receipt');return()=>document.body.classList.remove('printing-receipt')},[])
-const receipt=apiMode?data:{number:payment.id,date:payment.date,amount:payment.amount,method:payment.method,reference:payment.ref,type:payment.type,candidate:{name:byId(db.candidates,payment.candId)?.name},job:byId(db.jobs,payment.jobId)?{title:byId(db.jobs,payment.jobId).title}:null,recordedBy:null,agency:{name:`${BRAND.name} Recruitment Ltd`,location:'Nairobi, Kenya'},voided:!!payment.voided,voidReason:payment.voidReason}
+const receipt=apiMode?data:{number:payment.id,date:payment.date,amount:payment.amount,method:payment.method,reference:payment.ref,type:payment.type,candidate:{name:byId(db.candidates,payment.candId)?.name},job:byId(db.jobs,payment.jobId)?{title:byId(db.jobs,payment.jobId).title}:null,recordedBy:null,agency:{name:brand.name,location:'Nairobi, Kenya'},voided:!!payment.voided,voidReason:payment.voidReason}
 return <Modal title="Payment receipt" onClose={onClose} footer={<Btn onClick={()=>window.print()} disabled={!receipt}>Print</Btn>}>{err&&<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">{err}</div>}
-{!receipt?<p className="text-sm text-slate-500 dark:text-slate-400">Loading receipt…</p>:<div className="rounded-xl border border-dashed border-slate-300 p-5 text-sm print-area dark:border-slate-700"><div className="text-center"><div className="font-semibold">{receipt.agency?.name}</div><div className="text-xs text-slate-500 dark:text-slate-400">{receipt.agency?.location}</div></div>
+{!receipt?<p className="text-sm text-slate-500 dark:text-slate-400">Loading receipt…</p>:<div className="rounded-xl border border-dashed border-slate-300 p-5 text-sm print-area dark:border-slate-700"><div className="text-center"><div className="mb-2 flex justify-center"><BrandMark size="lg"/></div><div className="font-semibold">{receipt.agency?.name}</div><div className="text-xs text-slate-500 dark:text-slate-400">{receipt.agency?.location}</div></div>
 <dl className="mt-4 space-y-2">{[['Receipt no.',receipt.number],['Date',fmtDate(receipt.date)],['Received from',receipt.candidate?.name],['For',receipt.type],['Job opening',receipt.job?.title],['Method',receipt.method],['Reference',receipt.reference],['Recorded by',receipt.recordedBy]].filter(([k,v])=>v||k!=='Recorded by').map(([k,v])=><div key={k} className="flex justify-between gap-4"><dt className="text-slate-500 dark:text-slate-400">{k}</dt><dd className="text-right font-medium">{v||'—'}</dd></div>)}<div className="flex justify-between border-t pt-2 text-base"><dt>Amount</dt><dd className="font-semibold">{money(receipt.amount)}</dd></div></dl>
 {receipt.voided&&<p className="mt-3 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">Voided: {receipt.voidReason}</p>}</div>}</Modal>}
 /** Voiding keeps the row and its reason, and removes the amount from totals. */

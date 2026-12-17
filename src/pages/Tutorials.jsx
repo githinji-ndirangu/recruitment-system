@@ -35,7 +35,10 @@ const blockText = (block) => {
   return parts.filter(Boolean).join(' ')
 }
 
-const sectionText = (section) => `${section.title} ${section.blocks.map(blockText).join(' ')}`.toLowerCase()
+/** {company} is the only placeholder the tutorial copy uses. */
+const brandText = (value, name) => (typeof value === 'string' ? value.replace(/\{company\}/g, name) : value)
+
+const sectionText = (section, name = '') => brandText(`${section.title} ${section.blocks.map(blockText).join(' ')}`, name).toLowerCase()
 
 function Callout({kind, children}) {
   const styles = kind === 'tip'
@@ -50,26 +53,28 @@ function Callout({kind, children}) {
   )
 }
 
-function Block({block, enabled, can}) {
-  if (block.t === 'p') return <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{block.text}</p>
+function Block({block, enabled, can, brandName}) {
+  const t = (value) => brandText(value, brandName)
+
+  if (block.t === 'p') return <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t(block.text)}</p>
 
   if (block.t === 'list') {
-    return <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
+    return <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{block.items.map((item) => <li key={item}>{t(item)}</li>)}</ul>
   }
 
   if (block.t === 'steps') {
-    return <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{block.items.map((item) => <li key={item}>{item}</li>)}</ol>
+    return <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{block.items.map((item) => <li key={item}>{t(item)}</li>)}</ol>
   }
 
-  if (block.t === 'tip' || block.t === 'warning') return <Callout kind={block.t}>{block.text}</Callout>
+  if (block.t === 'tip' || block.t === 'warning') return <Callout kind={block.t}>{t(block.text)}</Callout>
 
   if (block.t === 'defs') {
     return (
       <dl className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
         {block.items.map(([term, meaning]) => (
           <div key={term} className="py-2 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[190px_1fr] sm:gap-3">
-            <dt className="font-medium text-slate-900 dark:text-slate-100">{term}</dt>
-            <dd className="mt-0.5 text-slate-600 dark:text-slate-300 sm:mt-0">{meaning}</dd>
+            <dt className="font-medium text-slate-900 dark:text-slate-100">{t(term)}</dt>
+            <dd className="mt-0.5 text-slate-600 dark:text-slate-300 sm:mt-0">{t(meaning)}</dd>
           </div>
         ))}
       </dl>
@@ -79,7 +84,7 @@ function Block({block, enabled, can}) {
   if (block.t === 'link') {
     const permission = PAGE_PERMISSIONS[block.page]
     if (enabled && permission && !can(permission)) return null
-    return <Btn v="outline" onClick={() => go(block.page)}>{block.label}<ArrowRight size={14}/></Btn>
+    return <Btn v="outline" onClick={() => go(block.page)}>{t(block.label)}<ArrowRight size={14}/></Btn>
   }
 
   return null
@@ -100,11 +105,11 @@ export default function Tutorials({id}) {
 
     return TUTORIAL_GROUPS.map((group) => ({
       ...group,
-      sections: group.sections.filter((section) => allowed(section) && (!term || sectionText(section).includes(term))),
+      sections: group.sections.filter((section) => allowed(section) && (!term || sectionText(section, brand.name).includes(term))),
     })).filter((group) => group.sections.length > 0)
     // `allowed` reads the auth context, which is stable for a signed-in user.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [can, enabled, q])
+  }, [brand.name, can, enabled, q])
 
   const total = groups.reduce((count, group) => count + group.sections.length, 0)
 
@@ -187,8 +192,8 @@ export default function Tutorials({id}) {
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={`tutorial-group-${group.id}`} className="space-y-3">
               <div>
-                <h2 id={`tutorial-group-${group.id}`} className="text-base font-semibold text-slate-900 dark:text-slate-100">{group.title}</h2>
-                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{group.intro}</p>
+                <h2 id={`tutorial-group-${group.id}`} className="text-base font-semibold text-slate-900 dark:text-slate-100">{brandText(group.title, brand.name)}</h2>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{brandText(group.intro, brand.name)}</p>
               </div>
 
               {group.sections.map((section) => {
@@ -206,12 +211,12 @@ export default function Tutorials({id}) {
                         onClick={() => setClosed((current) => ({...current, [section.id]: open}))}
                         className="flex w-full items-center justify-between gap-3 rounded-t-xl px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 dark:text-slate-100 dark:hover:bg-slate-800/60 dark:focus-visible:ring-primary-400"
                       >
-                        {section.title}
+                        {brandText(section.title, brand.name)}
                         <ChevronDown size={16} className={cx('shrink-0 transition motion-reduce:transition-none', open && 'rotate-180')}/>
                       </button>
                     </h3>
                     <div id={bodyId} hidden={!open} className="print-expand space-y-3 border-t border-slate-100 px-4 py-4 dark:border-slate-800">
-                      {section.blocks.map((block, index) => <Block key={index} block={block} enabled={enabled} can={can}/>)}
+                      {section.blocks.map((block, index) => <Block key={index} block={block} enabled={enabled} can={can} brandName={brand.name}/>)}
 
                       <div className="no-print flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                         <span>Was this helpful?</span>

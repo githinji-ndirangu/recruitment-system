@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Eye, EyeOff, Loader2, LockKeyhole, Mail} from 'lucide-react'
 import {useAuth} from '../auth'
-import {BRAND_INITIALS, BrandMark, useBranding} from '../branding'
+import {BrandMark, useBranding} from '../branding'
 import {Btn, Tooltip, cx, inp} from '../ui'
 
 // The hero photo is optional. import.meta.glob only lists files that exist, so a
@@ -86,7 +86,7 @@ export default function Login() {
                       setFieldErrors((current) => ({...current, email: ''}))
                     }}
                     className={cx(inp, '!h-11 pl-9')}
-                    placeholder={`you@${brand.emailDomain}`}
+                    placeholder="you@company.com"
                     autoComplete="username"
                     autoFocus
                   />
@@ -174,10 +174,8 @@ function HeroPanel() {
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-900/10" />
       <div className="relative flex h-full flex-col justify-between p-10 xl:p-12">
         <div className="flex items-center gap-3 text-white">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/15 text-sm font-bold ring-1 ring-white/25">
-            {BRAND_INITIALS}
-          </span>
-          <span className="text-xs font-medium uppercase text-white/75">{brand.workspace}</span>
+          <BrandMark />
+          {brand.shortName && <span className="text-xs font-medium uppercase text-white/75">{brand.shortName}</span>}
         </div>
         <div className="max-w-sm text-white">
           <p className="text-3xl font-semibold">{brand.name}</p>

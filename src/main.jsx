@@ -4,14 +4,17 @@ import './index.css'
 import Root from './Root'
 import {AuthProvider} from './auth'
 import {ThemeProvider} from './ThemeProvider'
+import {BrandingProvider} from './branding'
 import ErrorBoundary from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')).render(
-  <ErrorBoundary>
-    <AuthProvider>
-      <ThemeProvider>
-        <Root />
-      </ThemeProvider>
-    </AuthProvider>
-  </ErrorBoundary>,
+  <BrandingProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ThemeProvider>
+          <Root />
+        </ThemeProvider>
+      </AuthProvider>
+    </ErrorBoundary>
+  </BrandingProvider>,
 )
