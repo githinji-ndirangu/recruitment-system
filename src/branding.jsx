@@ -31,6 +31,8 @@ const initials = (name) =>
     .join('')
     .toUpperCase()
 
+export const BRAND_INITIALS = initials(BRAND.name)
+
 const SIZES = {
   sm: 'h-8 w-8 text-xs',
   md: 'h-9 w-9 text-sm',
