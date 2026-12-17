@@ -30,7 +30,7 @@ export default function ChangePassword() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white shadow-sm">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-700 text-lg font-bold text-white shadow-sm">
             S
           </span>
           <div>
@@ -41,7 +41,7 @@ export default function ChangePassword() {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-8">
           <div className="mb-6 flex items-start gap-3">
-            <span className="rounded-full bg-teal-50 p-2 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="rounded-full bg-primary-50 p-2 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
               <ShieldCheck size={20} />
             </span>
             <div>

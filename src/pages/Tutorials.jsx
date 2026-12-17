@@ -38,7 +38,7 @@ const sectionText = (section) => `${section.title} ${section.blocks.map(blockTex
 
 function Callout({kind, children}) {
   const styles = kind === 'tip'
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+    ? 'border-primary-200 bg-primary-50 text-primary-800 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-200'
     : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
 
   return (
@@ -151,11 +151,11 @@ export default function Tutorials({id}) {
             <ul className="space-y-2">
               {groups.map((group) => (
                 <li key={group.id}>
-                  <a href={`#/tutorials/${group.sections[0].id}`} onClick={() => setTocOpen(false)} className="block text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300">{group.title}</a>
+                  <a href={`#/tutorials/${group.sections[0].id}`} onClick={() => setTocOpen(false)} className="block text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-primary-700 dark:text-slate-400 dark:hover:text-primary-300">{group.title}</a>
                   <ul className="mt-1 space-y-0.5">
                     {group.sections.map((section) => (
                       <li key={section.id}>
-                        <a href={`#/tutorials/${section.id}`} onClick={() => setTocOpen(false)} className="block rounded px-1 py-0.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-teal-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-200">{section.title}</a>
+                        <a href={`#/tutorials/${section.id}`} onClick={() => setTocOpen(false)} className="block rounded px-1 py-0.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-primary-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-primary-200">{section.title}</a>
                       </li>
                     ))}
                   </ul>
@@ -202,7 +202,7 @@ export default function Tutorials({id}) {
                         aria-expanded={open}
                         aria-controls={bodyId}
                         onClick={() => setClosed((current) => ({...current, [section.id]: open}))}
-                        className="flex w-full items-center justify-between gap-3 rounded-t-xl px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600 dark:text-slate-100 dark:hover:bg-slate-800/60 dark:focus-visible:ring-teal-400"
+                        className="flex w-full items-center justify-between gap-3 rounded-t-xl px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 dark:text-slate-100 dark:hover:bg-slate-800/60 dark:focus-visible:ring-primary-400"
                       >
                         {section.title}
                         <ChevronDown size={16} className={cx('shrink-0 transition motion-reduce:transition-none', open && 'rotate-180')}/>
@@ -219,12 +219,12 @@ export default function Tutorials({id}) {
                             type="button"
                             aria-pressed={choice === value}
                             onClick={() => rate(section.id, value)}
-                            className={cx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition', choice === value ? 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-950 dark:text-teal-200' : 'border-slate-300 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800')}
+                            className={cx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition', choice === value ? 'border-primary-600 bg-primary-50 text-primary-800 dark:border-primary-500 dark:bg-primary-950 dark:text-primary-200' : 'border-slate-300 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800')}
                           >
                             <Icon size={12}/>{label}
                           </button>
                         ))}
-                        {choice && <span className="text-teal-700 dark:text-teal-300">Thanks — saved on this device.</span>}
+                        {choice && <span className="text-primary-700 dark:text-primary-300">Thanks — saved on this device.</span>}
                       </div>
                     </div>
                   </article>
@@ -235,7 +235,7 @@ export default function Tutorials({id}) {
 
           <Card className="no-print">
             <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-              <BookOpen size={15} className="text-teal-700 dark:text-teal-300"/>
+              <BookOpen size={15} className="text-primary-700 dark:text-primary-300"/>
               Still stuck? Ask an administrator, or check the tooltip on the figure you are looking at.
               <Tooltip content="Every tooltip and HelpTip on this page comes from the same help text as the one in the app.">
                 <span className="cursor-help text-xs text-slate-500 underline decoration-dotted dark:text-slate-400">About this help</span>

@@ -56,13 +56,15 @@ export function useTheme() {
 }
 
 /**
- * Chart colours for Recharts. The dark series sit at the 300/400 level so
- * every line, bar and legend label keeps its contrast on slate-900.
+ * Chart colours for Recharts. A blue-led series (blue, indigo, sky, slate) with
+ * amber and rose only where a second series needs status contrast. The dark
+ * series sit at the 300/400 level so every line, bar and legend label keeps its
+ * contrast on slate-900.
  */
 export function chartTheme(dark) {
   if (dark) {
     return {
-      series: ['#2dd4bf', '#38bdf8', '#fbbf24', '#a78bfa', '#fb7185', '#94a3b8'],
+      series: ['#60a5fa', '#818cf8', '#38bdf8', '#94a3b8', '#fbbf24', '#fb7185'],
       grid: '#334155',
       axis: '#334155',
       ticks: '#94a3b8',
@@ -81,7 +83,7 @@ export function chartTheme(dark) {
   }
 
   return {
-    series: ['#0f766e', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b'],
+    series: ['#2563eb', '#4f46e5', '#0ea5e9', '#64748b', '#f59e0b', '#e11d48'],
     grid: '#e2e8f0',
     axis: '#e2e8f0',
     ticks: '#475569',

@@ -218,7 +218,7 @@ export default function Profile() {
             Choose a fixed theme or follow your operating system. The choice applies immediately and is saved to your account.
           </p>
           {savingTheme && <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Loader2 size={13} className="animate-spin" />Saving…</div>}
-          {themeMessage && <div className="mt-2 text-xs text-teal-700 dark:text-teal-300">{themeMessage}</div>}
+          {themeMessage && <div className="mt-2 text-xs text-primary-700 dark:text-primary-300">{themeMessage}</div>}
         </Card>
 
         <Card title="Change password" className="lg:col-span-2">

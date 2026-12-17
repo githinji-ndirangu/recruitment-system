@@ -1,6 +1,11 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-slate-50 text-slate-800 antialiased}
+/* White page, slate-50 sidebar: the shell supplies its own backgrounds. 14px is
+   the body size; Inter comes from the Tailwind font stack. */
+body{@apply bg-white text-sm text-slate-700 antialiased}
 html.dark body{background-color:#020617;color:#f1f5f9}
+/* One viewport-height shell. dvh follows the mobile URL bar; vh is the fallback. */
+.app-shell{height:100vh}
+@supports (height:100dvh){.app-shell{height:100dvh}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
 html.dark ::-webkit-scrollbar-thumb{background:#334155}
 html.dark ::-webkit-scrollbar-track{background:#0f172a}

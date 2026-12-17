@@ -5,7 +5,7 @@ export function Splash({label = 'Loading…'}) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
       <div className="flex flex-col items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-700 text-lg font-bold text-white">
           S
         </span>
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">

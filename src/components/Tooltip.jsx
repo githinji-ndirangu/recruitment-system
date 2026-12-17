@@ -206,7 +206,7 @@ export function HelpTip({text, label, placement = 'top', className = ''}) {
           event.stopPropagation()
         }}
         className={cx(
-          'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-slate-500 dark:hover:text-slate-200 dark:focus-visible:ring-teal-400',
+          'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:text-slate-500 dark:hover:text-slate-200 dark:focus-visible:ring-primary-400',
           className,
         )}
       >

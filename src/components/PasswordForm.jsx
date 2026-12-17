@@ -22,7 +22,7 @@ function StrengthMeter({password}) {
   const score = passwordStrength(password)
   if (!password) return null
 
-  const colors = ['bg-red-400', 'bg-orange-400', 'bg-amber-400', 'bg-sky-500 dark:bg-sky-400', 'bg-teal-600 dark:bg-teal-400']
+  const colors = ['bg-red-400', 'bg-orange-400', 'bg-amber-400', 'bg-sky-500 dark:bg-sky-400', 'bg-primary-600 dark:bg-primary-400']
   const color = colors[Math.max(0, score - 1)] || 'bg-slate-200 dark:bg-slate-700'
 
   return (

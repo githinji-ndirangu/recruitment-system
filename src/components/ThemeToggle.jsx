@@ -39,9 +39,9 @@ export default function ThemeToggle({compact = false, className = ''}) {
             title={`${label} theme`}
             className={cx(
               'inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-slate-900',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 dark:focus-visible:ring-primary-400 dark:focus-visible:ring-offset-slate-900',
               active
-                ? 'bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200'
+                ? 'bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200'
                 : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
             )}
           >

@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component {
 
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
           <span className="inline-flex rounded-full bg-red-50 p-3 text-red-600 dark:bg-red-950/60 dark:text-red-300">
             <AlertTriangle size={22} />
           </span>
@@ -44,7 +44,7 @@ export default class ErrorBoundary extends Component {
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-sm font-medium text-white hover:bg-teal-800 dark:hover:bg-teal-600"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary-700 px-3 text-sm font-medium text-white hover:bg-primary-800 dark:hover:bg-primary-600"
             >
               <RotateCcw size={15} />
               Reload

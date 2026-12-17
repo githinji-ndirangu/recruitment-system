@@ -72,7 +72,7 @@ function UserForm({existing, roles, api, onClose, onSaved, onTemporaryPassword})
     >
       <div className="space-y-4">
         {!existing && (
-          <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200">
+          <div className="rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-xs text-primary-800 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-200">
             A temporary password will be generated and shown once after creation.
           </div>
         )}
