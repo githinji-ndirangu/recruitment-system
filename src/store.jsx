@@ -34,8 +34,10 @@ const c=d.candidates.find(x=>x.id===a.candId);log(`${c?.name} moved to "${stage}
 const assignApp=(candId,jobId)=>{const d=ref.current,j=d.jobs.find(x=>x.id===jobId),c=d.candidates.find(x=>x.id===candId)
 return save('applications',{candId,jobId,stage:'Matched',date:new Date().toISOString().slice(0,10)},'A',`${c?.name} matched to ${j?.title}`)}
 const reset=()=>{localStorage.removeItem(KEY);setDb(seed());toast('Demo data reset')}
-const markAllNotificationsRead=()=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:true}))}))
-const markNotificationRead=id=>setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:n.id===id?true:n.read}))}))
+// Both providers hand the bell a promise, so one click handler works in demo
+// mode and API mode without a typeof check.
+const markAllNotificationsRead=()=>{setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:true}))}));return Promise.resolve()}
+const markNotificationRead=id=>{setDb(d=>({...d,notifications:d.notifications.map(n=>({...n,read:n.id===id?true:n.read}))}));return Promise.resolve()}
 // Demo mirror of a deployment reaching Deployed: the page no longer touches
 // setDb itself, and the API mode gets the same effect from the stage service.
 const applyDeploymentStatus=(appId,candId,status)=>{if(status!=='Deployed')return

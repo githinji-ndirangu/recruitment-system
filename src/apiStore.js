@@ -588,12 +588,19 @@ export function useApiDb(api, toast) {
     await bootstrap()
   }, [bootstrap])
 
+  /**
+   * One click clears everything the viewer can see. The server answers with how
+   * many it marked, and that answer is returned so the bell can set the badge
+   * from it instead of trusting the page of rows it happens to hold.
+   */
   const markAllNotificationsRead = useCallback(async () => {
-    await api.patch('/notifications/read-all', {})
+    const payload = resourceData(await api.patch('/notifications/read-all', {}))
     setDb((current) => ({
       ...current,
       notifications: (current.notifications || []).map((notification) => ({...notification, read: true})),
     }))
+
+    return {marked: Number(payload?.marked ?? 0)}
   }, [api])
 
   const markNotificationRead = useCallback(async (id) => {
@@ -604,6 +611,8 @@ export function useApiDb(api, toast) {
         notification.id === id ? {...notification, read: true} : notification,
       ),
     }))
+
+    return id
   }, [api])
 
   const refresh = bootstrap

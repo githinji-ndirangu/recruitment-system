@@ -58,7 +58,7 @@ function Workspace({effectivePage,page,id,Page,col,setCol,mob,setMob,q,setQ,bell
 const brand=useBranding()
 const dbStore=useDB()
 const store=dbStore || {}
-const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead,loadUnreadCount,loadSearch}=store
+const {db,reset,loading:dbLoading,error,refresh,markAllNotificationsRead,markNotificationRead,loadUnreadCount,loadSearch,toast}=store
 const notifications=db?.notifications||[]
 const [unread,setUnread]=useState(0)
 const [hi,setHi]=useState(0),[searchOpen,setSearchOpen]=useState(false)
@@ -69,16 +69,34 @@ const showHits=searchOpen&&searchHits.length>0
 const notificationsSupported=!enabled||(db?.meta?.modules?.dashboard??true)
 useEffect(()=>{if(db?.notifications)setUnread(db.notifications.filter(n=>!n.read).length)},[db?.notifications])
 // The badge is polled every minute in API mode and only while the tab is
-// visible, so a background tab never keeps asking for it.
+// visible, so a background tab never keeps asking for it. A count that was
+// already in flight when the user marked something read must not put the old
+// number back, so each tick is stamped and a stale answer is dropped.
+const badgeEpoch=useRef(0)
 useEffect(()=>{
   if(!enabled||!notificationsSupported||!loadUnreadCount)return
   const tick=()=>{if(document.visibilityState==='hidden')return
-    loadUnreadCount().then(setUnread).catch(()=>{})}
+    const started=badgeEpoch.current
+    loadUnreadCount().then(n=>{if(badgeEpoch.current===started)setUnread(n)}).catch(()=>{})}
   tick()
   const timer=window.setInterval(tick,60000)
   document.addEventListener('visibilitychange',tick)
   return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',tick)}
 },[enabled,notificationsSupported,loadUnreadCount])
+// One click clears every notification the viewer can see; a failure has to be
+// visible, never a silent no-op.
+const markAllRead=async()=>{
+  if(!markAllNotificationsRead){toast?.('Notifications are not available for your account.','err');return}
+  badgeEpoch.current+=1
+  try{await markAllNotificationsRead();setUnread(0)}
+  catch(err){toast?.(err?.message||'Unable to update notifications.','err')}
+}
+const markOneRead=async n=>{
+  if(n.read)return
+  badgeEpoch.current+=1
+  try{await markNotificationRead?.(n.id);setUnread(u=>Math.max(0,u-1))}
+  catch(err){toast?.(err?.message||'Unable to mark that notification as read.','err')}
+}
 // Outside a click on the search box closes its dropdown, so a stray click on
 // the page never leaves results floating over the header.
 useEffect(()=>{
@@ -135,7 +153,7 @@ else if(e.key==='Enter'&&showHits&&searchHits[hi]){e.preventDefault();go(searchH
 {showHits&&<div className="absolute left-0 right-0 top-11 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">{searchHits.map((r,i)=><button key={r[0]} onClick={()=>{go(r[0]);setQ('');setSearchOpen(false)}} className={cx('block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800',i===hi&&'bg-primary-50 dark:bg-primary-950/60')}><div className="font-medium">{r[1]}</div><div className="text-xs text-slate-500 dark:text-slate-400">{r[2]}</div></button>)}</div>}</div>
 <div className="ml-auto flex shrink-0 items-center gap-1.5">
 <div className="relative"><Tooltip content={unread>0?`Notifications, ${unread} unread`:'Notifications'}><button onClick={()=>{setBell(!bell);setProf(false)}} aria-label={unread>0?`Notifications, ${unread} unread`:'Notifications'} aria-expanded={bell} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"><Bell size={18}/>{unread>0&&<span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">{unread}</span>}</button></Tooltip>
-{bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold dark:border-slate-800">Notifications<button className="text-xs font-normal text-primary-700 dark:text-primary-300" onClick={()=>markAllNotificationsRead?.().then(()=>setUnread(0)).catch(err=>alert(err?.message||'Unable to update notifications.'))}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{if(!n.read)Promise.resolve(markNotificationRead?.(n.id)).then(()=>setUnread(u=>Math.max(0,u-1))).catch(()=>{});if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800',!n.read&&'bg-primary-50/50 dark:bg-primary-950/40')}><div className={n.link?'text-primary-800 dark:text-primary-300':undefined}>{n.text}</div><div className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{n.at?fmtDate(n.at):''}{n.at&&n.link?' · ':''}{n.link?'View':''}</div></button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">Notifications are not available for your account.</div>}</div></div>}</div>
+{bell&&<div className="absolute right-0 top-11 w-80 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"><div className="flex justify-between border-b border-slate-100 px-4 py-2.5 text-sm font-semibold dark:border-slate-800">Notifications<button className="text-xs font-normal text-primary-700 dark:text-primary-300" onClick={markAllRead}>Mark all read</button></div><div className="max-h-80 overflow-y-auto">{notificationsSupported&&notifications.map(n=><button key={n.id} onClick={()=>{markOneRead(n);if(n.link){window.location.hash=n.link;setBell(false)}}} className={cx('block w-full border-b border-slate-50 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800',!n.read&&'bg-primary-50/50 dark:bg-primary-950/40')}><div className={n.link?'text-primary-800 dark:text-primary-300':undefined}>{n.text}</div><div className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{n.at?fmtDate(n.at):''}{n.at&&n.link?' · ':''}{n.link?'View':''}</div></button>)}{!notificationsSupported&&<div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">Notifications are not available for your account.</div>}</div></div>}</div>
 <div className="relative"><button onClick={()=>{setProf(!prof);setBell(false)}} aria-label="Account menu" aria-expanded={prof} className="flex items-center gap-2 rounded-xl p-1 pr-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Avatar name={displayName}/><div className="hidden text-left leading-tight sm:block"><div className="text-sm font-medium">{displayName}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">{displayRole}</div></div></button>
 {prof&&<div className="absolute right-0 top-12 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
 <div className="flex items-center gap-2.5 px-2 py-2">
